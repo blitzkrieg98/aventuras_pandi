@@ -1,0 +1,2981 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Aventuras de Pandi - Aprende Jugando</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+            touch-action: manipulation;
+        }
+
+        body {
+            font-family: 'Fredoka', sans-serif;
+            overflow: hidden;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(180deg, #38BDF8 0%, #7DD3FC 48%, #86EFAC 48%, #22C55E 100%);
+            height: 100dvh;
+            width: 100vw;
+        }
+
+        /* Animaciones suaves y físicas */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-9px); }
+        }
+
+        @keyframes sun-spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes pulse-gentle {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        @keyframes bounce-celebrate {
+            0%, 100% { transform: translateY(0) scale(1); }
+            30% { transform: translateY(-20px) scale(1.12); }
+            60% { transform: translateY(-6px) scale(0.96); }
+        }
+
+        @keyframes wiggle {
+            0%, 100% { transform: rotate(0deg); }
+            20% { transform: rotate(-9deg); }
+            40% { transform: rotate(9deg); }
+            60% { transform: rotate(-6deg); }
+            80% { transform: rotate(6deg); }
+        }
+
+        @keyframes blink {
+            0%, 92%, 100% { transform: scaleY(1); }
+            95% { transform: scaleY(0.1); }
+        }
+
+        @keyframes talk-mouth {
+            0%, 100% { transform: scaleY(0.4); }
+            50% { transform: scaleY(1.25); }
+        }
+
+        @keyframes cloud-move {
+            0% { transform: translateX(-160px); }
+            100% { transform: translateX(108vw); }
+        }
+
+        @keyframes siren-flash {
+            0%, 100% { opacity: 1; filter: drop-shadow(0 0 8px #EF4444); }
+            50% { opacity: 0.25; filter: none; }
+        }
+
+        @keyframes spin-wheel {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes drive-away {
+            0% { transform: translateX(0); }
+            25% { transform: translateX(-14px); }
+            100% { transform: translateX(65px); }
+        }
+
+        @keyframes snap-together {
+            0% { transform: translateX(40px) scale(0.88); opacity: 0.6; }
+            70% { transform: translateX(-5px) scale(1.05); opacity: 1; }
+            100% { transform: translateX(0) scale(1); opacity: 1; }
+        }
+
+        @keyframes particle-pop {
+            0% { opacity: 1; transform: translate(0, 0) scale(0.5); }
+            60% { opacity: 1; transform: translate(var(--tx), var(--ty)) scale(1.15); }
+            100% { opacity: 0; transform: translate(calc(var(--tx) * 1.3), calc(var(--ty) + 90px)) scale(0.7); }
+        }
+
+        @keyframes water-drop {
+            0% { transform: translateY(-20px) scale(0.8); opacity: 0.9; }
+            100% { transform: translateY(85px) scale(1.1); opacity: 0; }
+        }
+
+        @keyframes card-flip-in {
+            0% { transform: rotateY(90deg) scale(0.92); }
+            100% { transform: rotateY(0deg) scale(1); }
+        }
+
+        .animate-float { animation: float 3s ease-in-out infinite; }
+        .animate-sun-spin { animation: sun-spin 28s linear infinite; }
+        .animate-pulse-gentle { animation: pulse-gentle 2.1s ease-in-out infinite; }
+        .animate-celebrate { animation: bounce-celebrate 0.65s ease-in-out; }
+        .animate-wiggle { animation: wiggle 0.45s ease-in-out; }
+        .animate-siren { animation: siren-flash 0.45s infinite; }
+        .animate-spin-wheel { animation: spin-wheel 0.7s linear infinite; }
+        .animate-drive-away { animation: drive-away 0.95s ease-in-out forwards; }
+        .animate-snap { animation: snap-together 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+        .animate-flip { animation: card-flip-in 0.32s ease-out forwards; }
+        .panda-eye { transform-origin: center; animation: blink 4s infinite; }
+        .panda-talking { transform-origin: center; animation: talk-mouth 0.22s infinite; }
+
+        /* Botones táctiles 3D con brillo especular */
+        .toy-btn {
+            position: relative;
+            transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease;
+            box-shadow: 0 7px 0 rgba(0, 0, 0, 0.2), 0 12px 22px rgba(0, 0, 0, 0.16), inset 0 3px 6px rgba(255, 255, 255, 0.55);
+            border: 4px solid rgba(255, 255, 255, 0.85);
+        }
+
+        .toy-btn:active {
+            transform: translateY(5px) scale(0.96);
+            box-shadow: 0 2px 0 rgba(0, 0, 0, 0.2), 0 4px 8px rgba(0, 0, 0, 0.12);
+        }
+
+        /* Nubes y colinas ambientales */
+        .cloud {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 999px;
+            pointer-events: none;
+            z-index: 0;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.06);
+        }
+        .cloud::before, .cloud::after {
+            content: '';
+            position: absolute;
+            background: inherit;
+            border-radius: 50%;
+        }
+        .cloud-1 { width: 120px; height: 42px; top: 7%; animation: cloud-move 34s linear infinite; }
+        .cloud-1::before { width: 54px; height: 54px; top: -24px; left: 18px; }
+        .cloud-1::after { width: 42px; height: 42px; top: -16px; right: 20px; }
+
+        .cloud-2 { width: 90px; height: 34px; top: 19%; animation: cloud-move 46s linear infinite; animation-delay: -18s; opacity: 0.78; }
+        .cloud-2::before { width: 40px; height: 40px; top: -18px; left: 14px; }
+        .cloud-2::after { width: 30px; height: 30px; top: -12px; right: 16px; }
+
+        .fx-particle {
+            position: fixed;
+            pointer-events: none;
+            z-index: 120;
+            animation: particle-pop 1.1s ease-out forwards;
+        }
+
+        .piano-key-active {
+            transform: scale(1.07) translateY(-6px) !important;
+            filter: brightness(1.3) drop-shadow(0 0 18px #FFFFFF);
+        }
+
+        .title-3d {
+            text-shadow: 0 4px 0 #1E3A8A, 0 8px 18px rgba(0,0,0,0.28);
+        }
+
+        /* Barra de desplazamiento amigable en el menú */
+        .menu-scroll::-webkit-scrollbar { width: 8px; }
+        .menu-scroll::-webkit-scrollbar-track { background: rgba(255,255,255,0.25); border-radius: 99px; }
+        .menu-scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.75); border-radius: 99px; }
+    </style>
+</head>
+<body class="relative flex flex-col justify-between">
+
+    <!-- ESCENARIO AMBIENTAL: Nubes, Sol con rayos, Arcoíris y Colinas -->
+    <div class="cloud cloud-1"></div>
+    <div class="cloud cloud-2"></div>
+
+    <!-- Sol animado con rayos -->
+    <div class="fixed top-2 right-1/4 w-20 h-20 md:w-28 md:h-28 pointer-events-none z-0 flex items-center justify-center">
+        <svg viewBox="0 0 120 120" class="w-full h-full animate-sun-spin opacity-90">
+            <g stroke="#FDE047" stroke-width="6" stroke-linecap="round">
+                <line x1="60" y1="6" x2="60" y2="20"/><line x1="60" y1="100" x2="60" y2="114"/>
+                <line x1="6" y1="60" x2="20" y2="60"/><line x1="100" y1="60" x2="114" y2="60"/>
+                <line x1="22" y1="22" x2="32" y2="32"/><line x1="88" y1="88" x2="98" y2="98"/>
+                <line x1="98" y1="22" x2="88" y2="32"/><line x1="32" y1="88" x2="22" y2="98"/>
+            </g>
+            <circle cx="60" cy="60" r="30" fill="#FACC15" stroke="#FEF08A" stroke-width="4"/>
+        </svg>
+    </div>
+
+    <!-- Arcoíris suave -->
+    <svg class="fixed -right-14 top-14 w-72 h-72 md:w-96 md:h-96 opacity-50 pointer-events-none z-0" viewBox="0 0 200 200">
+        <path d="M 20 180 A 140 140 0 0 1 190 40" stroke="#F87171" stroke-width="14" fill="none" stroke-linecap="round"/>
+        <path d="M 34 180 A 126 126 0 0 1 190 54" stroke="#FBBF24" stroke-width="14" fill="none" stroke-linecap="round"/>
+        <path d="M 48 180 A 112 112 0 0 1 190 68" stroke="#34D399" stroke-width="14" fill="none" stroke-linecap="round"/>
+        <path d="M 62 180 A 98 98 0 0 1 190 82" stroke="#60A5FA" stroke-width="14" fill="none" stroke-linecap="round"/>
+    </svg>
+
+    <!-- Colinas de césped en el fondo -->
+    <div class="fixed bottom-0 left-0 right-0 h-1/2 pointer-events-none z-0 overflow-hidden">
+        <div class="absolute -left-20 top-0 w-[65vw] h-32 bg-lime-300/60 rounded-t-[100%]"></div>
+        <div class="absolute -right-20 top-4 w-[70vw] h-36 bg-emerald-400/50 rounded-t-[100%]"></div>
+    </div>
+
+    <!-- BARRA SUPERIOR DE CONTROLES -->
+    <header class="relative z-20 flex items-center justify-between px-3 py-2 md:px-6 md:py-3 shrink-0">
+        <div class="flex items-center gap-2 md:gap-3">
+            <!-- Botón Casita -->
+            <button id="btn-home" onclick="goHome()" aria-label="Volver al menú principal"
+                class="hidden toy-btn bg-gradient-to-b from-amber-300 to-orange-500 text-white rounded-3xl p-2.5 md:p-3.5 flex items-center justify-center">
+                <svg class="w-8 h-8 md:w-9 md:h-9 drop-shadow" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M11.47 3.84a.75.75 0 011.06 0l8.69 8.69a.75.75 0 101.06-1.06l-8.689-8.69a2.25 2.25 0 00-3.182 0l-8.69 8.69a.75.75 0 001.061 1.06l8.69-8.69z" />
+                    <path d="M12 5.432l8.159 8.159c.03.03.06.058.091.086v6.198c0 1.035-.84 1.875-1.875 1.875H15a.75.75 0 01-.75-.75v-4.5a.75.75 0 00-.75-.75h-3a.75.75 0 00-.75.75V21a.75.75 0 01-.75.75H5.625a1.875 1.875 0 01-1.875-1.875v-6.198a2.29 2.29 0 00.091-.086L12 5.43z" />
+                </svg>
+            </button>
+
+            <!-- Contador / Botón Álbum de Estrellas -->
+            <button onclick="openAlbum()" aria-label="Álbum de estrellas"
+                class="toy-btn bg-gradient-to-b from-yellow-300 to-amber-500 text-amber-950 rounded-full px-4 py-2 md:px-5 md:py-2.5 flex items-center gap-2 font-bold text-xl md:text-2xl">
+                <span class="text-2xl md:text-3xl animate-wiggle">⭐</span>
+                <span id="star-count">0</span>
+                <span class="hidden sm:inline text-sm bg-white/60 px-2 py-0.5 rounded-full text-amber-900">Álbum</span>
+            </button>
+        </div>
+
+        <div class="flex items-center gap-2 md:gap-3">
+            <!-- Botón Bocina (Repetir voz) -->
+            <button id="btn-repeat" onclick="repeatInstruction()" aria-label="Repetir instrucción"
+                class="toy-btn bg-gradient-to-b from-sky-300 to-blue-500 text-white rounded-full p-2.5 md:p-3.5 flex items-center justify-center">
+                <svg class="w-8 h-8 md:w-9 md:h-9 drop-shadow" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M13.5 4.06c0-1.336-1.616-2.005-2.56-1.06l-4.5 4.5H4.508c-1.141 0-2.318.664-2.66 1.905A9.76 9.76 0 001.5 12c0 .898.121 1.768.35 2.595.341 1.24 1.518 1.905 2.659 1.905h1.93l4.5 4.5c.945.945 2.561.276 2.561-1.06V4.06zM18.584 5.106a.75.75 0 011.06 0c3.808 3.807 3.808 9.98 0 13.788a.75.75 0 11-1.06-1.06 8.25 8.25 0 000-11.668.75.75 0 010-1.06z" />
+                    <path d="M15.932 7.757a.75.75 0 011.061 0 6 6 0 010 8.486.75.75 0 01-1.06-1.061 4.5 4.5 0 000-6.364.75.75 0 010-1.06z" />
+                </svg>
+            </button>
+
+            <!-- Botón Silencio (Padres) -->
+            <button id="btn-mute" onclick="toggleMute()" aria-label="Silenciar sonido"
+                class="toy-btn bg-white/95 hover:bg-white text-slate-700 rounded-full p-2.5 md:p-3.5 flex items-center justify-center">
+                <span id="mute-icon" class="text-2xl md:text-3xl leading-none">🔊</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- ÁREA CENTRAL PRINCIPAL -->
+    <main class="relative z-10 flex-1 flex flex-col items-center justify-center px-3 pb-3 md:px-6 md:pb-5 overflow-hidden">
+
+        <!-- PANTALLA DE BIENVENIDA CON PANDI, MONITO EXPLORADOR Y ELEFANTA MORADA -->
+        <section id="screen-welcome" class="flex flex-col items-center justify-center text-center max-w-2xl w-full">
+            <div onclick="petPanda()" class="cursor-pointer animate-float mb-2 w-full max-w-md md:max-w-lg">
+                <svg class="w-full h-44 sm:h-52 md:h-60 drop-shadow-2xl" viewBox="0 0 420 220">
+                    <defs>
+                        <radialGradient id="pandaHeadGrad" cx="40%" cy="35%" r="65%">
+                            <stop offset="0%" stop-color="#FFFFFF"/>
+                            <stop offset="100%" stop-color="#E2E8F0"/>
+                        </radialGradient>
+                        <linearGradient id="overallsGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" stop-color="#60A5FA"/>
+                            <stop offset="100%" stop-color="#1D4ED8"/>
+                        </linearGradient>
+                        <radialGradient id="eleGrad" cx="40%" cy="35%" r="65%">
+                            <stop offset="0%" stop-color="#D8B4FE"/>
+                            <stop offset="100%" stop-color="#9333EA"/>
+                        </radialGradient>
+                    </defs>
+
+                    <!-- MONITO EXPLORADOR -->
+                    <g transform="translate(20, 45)">
+                        <path d="M 22 135 Q -5 125 5 100 Q 12 85 22 95" stroke="#78350F" stroke-width="8" fill="none" stroke-linecap="round"/>
+                        <circle cx="24" cy="65" r="16" fill="#92400E"/><circle cx="24" cy="65" r="9" fill="#FDE68A"/>
+                        <circle cx="96" cy="65" r="16" fill="#92400E"/><circle cx="96" cy="65" r="9" fill="#FDE68A"/>
+                        <rect x="34" y="102" width="52" height="52" rx="18" fill="#D97706"/>
+                        <rect x="46" y="102" width="28" height="52" fill="#FBBF24"/>
+                        <ellipse cx="60" cy="68" rx="36" ry="32" fill="#92400E"/>
+                        <ellipse cx="60" cy="74" rx="28" ry="23" fill="#FEF08A"/>
+                        <circle cx="48" cy="65" r="7" fill="#1E293B"/><circle cx="46" cy="63" r="2.5" fill="#FFFFFF"/>
+                        <circle cx="72" cy="65" r="7" fill="#1E293B"/><circle cx="70" cy="63" r="2.5" fill="#FFFFFF"/>
+                        <ellipse cx="39" cy="76" rx="5" ry="3" fill="#FDA4AF"/>
+                        <ellipse cx="81" cy="76" rx="5" ry="3" fill="#FDA4AF"/>
+                        <path d="M 50 81 Q 60 91 70 81" stroke="#78350F" stroke-width="4" fill="none" stroke-linecap="round"/>
+                        <path d="M 28 45 Q 60 18 92 45 Z" fill="#B45309"/>
+                        <ellipse cx="60" cy="46" rx="44" ry="8" fill="#F59E0B"/>
+                    </g>
+
+                    <!-- PANDI CON SOMBRERO EXPLORADOR Y OVEROL AZUL -->
+                    <g transform="translate(135, 10)">
+                        <circle cx="38" cy="42" r="21" fill="#1E293B"/>
+                        <circle cx="112" cy="42" r="21" fill="#1E293B"/>
+                        <rect x="34" y="118" width="82" height="75" rx="28" fill="url(#pandaHeadGrad)"/>
+                        <rect x="40" y="132" width="70" height="62" rx="20" fill="url(#overallsGrad)"/>
+                        <rect x="45" y="116" width="12" height="24" rx="4" fill="#2563EB"/>
+                        <rect x="93" y="116" width="12" height="24" rx="4" fill="#2563EB"/>
+                        <circle cx="51" cy="136" r="4.5" fill="#FACC15"/>
+                        <circle cx="99" cy="136" r="4.5" fill="#FACC15"/>
+                        <ellipse cx="22" cy="136" rx="13" ry="22" transform="rotate(25 22 136)" fill="#1E293B"/>
+                        <ellipse cx="128" cy="116" rx="13" ry="24" transform="rotate(-35 128 116)" fill="#1E293B"/>
+                        <ellipse cx="75" cy="78" rx="56" ry="50" fill="url(#pandaHeadGrad)"/>
+                        <ellipse cx="52" cy="74" rx="16" ry="19" transform="rotate(-10 52 74)" fill="#1E293B"/>
+                        <ellipse cx="98" cy="74" rx="16" ry="19" transform="rotate(10 98 74)" fill="#1E293B"/>
+                        <g class="panda-eye">
+                            <circle cx="54" cy="73" r="8.5" fill="#38BDF8"/>
+                            <circle cx="54" cy="73" r="4.5" fill="#0F172A"/>
+                            <circle cx="51" cy="70" r="2.8" fill="#FFFFFF"/>
+                            <circle cx="96" cy="73" r="8.5" fill="#38BDF8"/>
+                            <circle cx="96" cy="73" r="4.5" fill="#0F172A"/>
+                            <circle cx="93" cy="70" r="2.8" fill="#FFFFFF"/>
+                        </g>
+                        <ellipse cx="36" cy="92" rx="9" ry="5" fill="#FDA4AF"/>
+                        <ellipse cx="114" cy="92" rx="9" ry="5" fill="#FDA4AF"/>
+                        <ellipse cx="75" cy="89" rx="8" ry="5" fill="#1E293B"/>
+                        <path d="M 62 99 Q 75 114 88 99 Z" fill="#FB7185" stroke="#1E293B" stroke-width="3"/>
+                        <path d="M 44 34 Q 75 10 106 34 Z" fill="#D97706"/>
+                        <ellipse cx="75" cy="35" rx="48" ry="8" fill="#FBBF24"/>
+                    </g>
+
+                    <!-- ELEFANTA MORADA CON MOÑO ROSA -->
+                    <g transform="translate(285, 52)">
+                        <ellipse cx="22" cy="65" rx="22" ry="28" fill="#C084FC"/>
+                        <ellipse cx="22" cy="65" rx="13" ry="18" fill="#F5D0FE"/>
+                        <ellipse cx="98" cy="65" rx="22" ry="28" fill="#C084FC"/>
+                        <ellipse cx="98" cy="65" rx="13" ry="18" fill="#F5D0FE"/>
+                        <rect x="32" y="96" width="56" height="54" rx="24" fill="url(#eleGrad)"/>
+                        <circle cx="60" cy="64" r="34" fill="url(#eleGrad)"/>
+                        <circle cx="48" cy="58" r="7" fill="#1E293B"/><circle cx="46" cy="56" r="2.5" fill="#FFFFFF"/>
+                        <circle cx="72" cy="58" r="7" fill="#1E293B"/><circle cx="70" cy="56" r="2.5" fill="#FFFFFF"/>
+                        <ellipse cx="38" cy="70" rx="6" ry="3.5" fill="#F472B6"/>
+                        <ellipse cx="82" cy="70" rx="6" ry="3.5" fill="#F472B6"/>
+                        <path d="M 54 68 Q 60 95 45 94" stroke="#7E22CE" stroke-width="11" fill="none" stroke-linecap="round"/>
+                        <polygon points="60,28 45,18 45,38" fill="#EC4899"/>
+                        <polygon points="60,28 75,18 75,38" fill="#EC4899"/>
+                        <circle cx="60" cy="28" r="5" fill="#FBCFE8"/>
+                    </g>
+                </svg>
+            </div>
+
+            <h1 class="title-3d text-4xl sm:text-5xl md:text-6xl font-bold text-white tracking-wide mb-2">
+                ¡Aventuras de Pandi!
+            </h1>
+            <p class="text-lg md:text-2xl text-blue-950 font-bold mb-5 bg-white/90 px-6 py-1.5 rounded-full shadow-md border-2 border-sky-200">
+                24 Mini-Juegos Interactivos para Aprender
+            </p>
+
+            <button onclick="startGame()"
+                class="toy-btn animate-pulse-gentle bg-gradient-to-b from-lime-400 to-green-600 text-white rounded-full px-10 py-4 md:px-14 md:py-5 text-3xl md:text-4xl font-bold flex items-center gap-4">
+                <svg class="w-10 h-10 md:w-12 md:h-12" viewBox="0 0 24 24" fill="currentColor">
+                    <path fill-rule="evenodd" d="M4.5 5.653c0-1.426 1.529-2.33 2.779-1.643l11.54 6.348c1.295.712 1.295 2.573 0 3.285L7.28 19.991c-1.25.687-2.779-.217-2.779-1.643V5.653z" clip-rule="evenodd" />
+                </svg>
+                <span>¡JUGAR!</span>
+            </button>
+        </section>
+
+        <!-- MENÚ PRINCIPAL DE LOS 24 MINI-JUEGOS -->
+        <section id="screen-menu" class="hidden w-full max-w-5xl h-full flex flex-col items-center justify-center py-1">
+            <div class="flex items-center gap-3 mb-2 md:mb-3 bg-white/95 backdrop-blur px-5 py-1.5 rounded-full shadow-lg border-4 border-amber-300 shrink-0">
+                <div onclick="petPanda()" class="cursor-pointer w-10 h-10 md:w-12 md:h-12 shrink-0">
+                    <svg viewBox="0 0 200 200" class="w-full h-full">
+                        <circle cx="48" cy="48" r="26" fill="#1E293B"/>
+                        <circle cx="152" cy="48" r="26" fill="#1E293B"/>
+                        <ellipse cx="100" cy="108" rx="76" ry="68" fill="#FFFFFF"/>
+                        <ellipse cx="68" cy="102" rx="22" ry="26" fill="#1E293B"/>
+                        <ellipse cx="132" cy="102" rx="22" ry="26" fill="#1E293B"/>
+                        <circle cx="70" cy="100" r="9" fill="#FFFFFF"/>
+                        <circle cx="130" cy="100" r="9" fill="#FFFFFF"/>
+                        <ellipse cx="48" cy="126" rx="12" ry="7" fill="#FDA4AF"/>
+                        <ellipse cx="152" cy="126" rx="12" ry="7" fill="#FDA4AF"/>
+                        <ellipse cx="100" cy="122" rx="11" ry="7" fill="#1E293B"/>
+                        <path d="M 84 136 Q 100 152 116 136" stroke="#1E293B" stroke-width="6" fill="none" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <p id="menu-prompt" class="text-base sm:text-lg md:text-2xl font-bold text-slate-800">¡Elige un mini-juego para aprender!</p>
+            </div>
+
+            <!-- Cuadrícula con los 24 mini-juegos -->
+            <div class="menu-scroll grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 md:gap-3 w-full flex-1 max-h-[78vh] overflow-y-auto px-1 pb-2">
+                <!-- 1. Cuenta Frutas -->
+                <button onclick="launchMiniGame('fruits')" class="toy-btn bg-gradient-to-br from-rose-400 to-red-600 rounded-[1.8rem] p-2.5 flex flex-col items-center justify-center text-white">
+                    <span class="text-4xl sm:text-5xl mb-0.5 drop-shadow">🍎</span>
+                    <span class="text-base sm:text-lg font-bold leading-tight">Cuenta Frutas</span>
+                    <span class="mt-1 bg-white/30 px-2.5 py-0.5 rounded-full text-xs font-bold">1 • 2 • 3</span>
+                </button>
+                <!-- 2. Formas y Colores -->
+                <button onclick="launchMiniGame('shapes')" class="toy-btn bg-gradient-to-br from-sky-400 to-blue-600 rounded-[1.8rem] p-2.5 flex flex-col items-center justify-center text-white">
+                    <span class="text-4xl sm:text-5xl mb-0.5 drop-shadow">⭐</span>
+                    <span class="text-base sm:text-lg font-bold leading-tight">Formas y Colores</span>
+                    <span class="mt-1 bg-white/30 px-2.5 py-0.5 rounded-full text-xs font-bold">🔴 🟨 🔺</span>
+                </button>
+                <!-- 3. Granja Animal -->
+                <button onclick="launchMiniGame('animals')" class="toy-btn bg-gradient-to-br from-amber-400 to-orange-600 rounded-[1.8rem] p-2.5 flex flex-col items-center justify-center text-white">
+                    <span class="text-4xl sm:text-5xl mb-0.5 drop-shadow">🐮</span>
+                    <span class="text-base sm:text-lg font-bold leading-tight">Granja Animal</span>
+                    <span class="mt-1 bg-white/30 px-2.5 py-0.5 rounded-full text-xs font-bold">🐶 🐱 🦆</span>
+                </button>
+                <!-- 4. Suma Mágica -->
+                <button onclick="launchMiniGame('math')" class="toy-btn bg-gradient-to-br from-purple-400 to-indigo-600 rounded-[1.8rem] p-2.5 flex flex-col items-center justify-center text-white">
+                    <span class="text-4xl sm:text-5xl mb-0.5 drop-shadow">🎈</span>
+                    <span class="text-base sm:text-lg font-bold leading-tight">Suma Mágica</span>
+                    <span class="mt-1 bg-white/30 px-2.5 py-0.5 rounded-full text-xs font-bold">1 + 1 = 2</span>
+                </button>
+                <!-- 5. Cazador Vocales -->
+                <button onclick="launchMiniGame('vowels')" class="toy-btn bg-gradient-to-br from-emerald-400 to-teal-600 rounded-[1.8rem] p-2.5 flex flex-col items-center justify-center text-white">
+                    <span class="text-4xl sm:text-5xl mb-0.5 drop-shadow">🔤</span>
+                    <span class="text-base sm:text-lg font-bold leading-tight">Cazador Vocales</span>
+                    <span class="mt-1 bg-white/30 px-2.5 py-0.5 rounded-full text-xs font-bold">A E I O U</span>
+                </button>
+                <!-- 6. Tamaños -->
+                <button onclick="launchMiniGame('sizes')" class="toy-btn bg-gradient-to-br from-pink-400 to-fuchsia-600 rounded-[1.8rem] p-2.5 flex flex-col items-center justify-center text-white">
+                    <span class="text-4xl sm:text-5xl mb-0.5 drop-shadow">📏</span>
+                    <span class="text-base sm:text-lg font-bold leading-tight">Tamaños</span>
+                    <span class="mt-1 bg-white/30 px-2.5 py-0.5 rounded-full text-xs font-bold">🐘 • 🐭</span>
+                </button>
+                <!-- 7. Rompecabezas -->
+                <button onclick="launchMiniGame('puzzles')" class="toy-btn bg-gradient-to-br from-cyan-400 to-blue-500 rounded-[1.8rem] p-2.5 flex flex-col items-center justify-center text-white">
+                    <span class="text-4xl sm:text-5xl mb-0.5 drop-shadow">🧩</span>
+                    <span class="text-base sm:text-lg font-bold leading-tight">Rompecabezas</span>
+                    <span class="mt-1 bg-white/30 px-2.5 py-0.5 rounded-full text-xs font-bold">🚀 🎂 🚗</span>
+                </button>
+                <!-- 8. Piano Musical -->
+                <button onclick="launchMiniGame('piano')" class="toy-btn bg-gradient-to-br from-yellow-400 to-amber-500 rounded-[1.8rem] p-2.5 flex flex-col items-center justify-center text-white">
+                    <span class="text-4xl sm:text-5xl mb-0.5 drop-shadow">🎹</span>
+                    <span class="text-base sm:text-lg font-bold leading-tight">Piano Musical</span>
+                    <span class="mt-1 bg-white/30 px-2.5 py-0.5 rounded-full text-xs font-bold">🎵 Do Re Mi</span>
+                </button>
+                <!-- 9. Camiones Rescate -->
+                <button onclick="launchMiniGame('trucks')" class="toy-btn bg-gradient-to-br from-red-500 to-orange-600 rounded-[1.8rem] p-2.5 flex flex-col items-center justify-center text-white">
+                    <span class="text-4xl sm:text-5xl mb-0.5 drop-shadow">🚒</span>
+                    <span class="text-base sm:text-lg font-bold leading-tight">Camiones Rescate</span>
+                    <span class="mt-1 bg-white/30 px-2.5 py-0.5 rounded-full text-xs font-bold">🚒 🚜 🚓</span>
+                </button>
+                <!-- 10. Dientes Limpios -->
+                <button onclick="launchMiniGame('teeth')" class="toy-btn bg-gradient-to-br from-teal-400 to-cyan-600 rounded-[1.8rem] p-2.5 flex flex-col items-center justify-center text-white">
+                    <span class="text-4xl sm:text-5xl mb-0.5 drop-shadow">🪥</span>
+                    <span class="text-base sm:text-lg font-bold leading-tight">Dientes Limpios</span>
+                    <span class="mt-1 bg-white/30 px-2.5 py-0.5 rounded-full text-xs font-bold">✨ Cepillar</span>
+                </button>
+                <!-- 11. Estación Pintura -->
+                <button onclick="launchMiniGame('paint')" class="toy-btn bg-gradient-to-br from-violet-500 to-purple-700 rounded-[1.8rem] p-2.5 flex flex-col items-center justify-center text-white">
+                    <span class="text-4xl sm:text-5xl mb-0.5 drop-shadow">🖍️</span>
+                    <span class="text-base sm:text-lg font-bold leading-tight">Estación Pintura</span>
+                    <span class="mt-1 bg-white/30 px-2.5 py-0.5 rounded-full text-xs font-bold">🎨 Colorear</span>
+                </button>
+                <!-- 12. Parejas Memoria -->
+                <button onclick="launchMiniGame('memory')" class="toy-btn bg-gradient-to-br from-green-500 to-emerald-700 rounded-[1.8rem] p-2.5 flex flex-col items-center justify-center text-white">
+                    <span class="text-4xl sm:text-5xl mb-0.5 drop-shadow">🧠</span>
+                    <span class="text-base sm:text-lg font-bold leading-tight">Parejas Memoria</span>
+                    <span class="mt-1 bg-white/30 px-2.5 py-0.5 rounded-full text-xs font-bold">🃏 3D</span>
+                </button>
+                <!-- 13. Taller de Llantas -->
+                <button onclick="launchMiniGame('wheels')" class="toy-btn bg-gradient-to-br from-amber-500 to-yellow-600 rounded-[1.8rem] p-2.5 flex flex-col items-center justify-center text-white">
+                    <span class="text-4xl sm:text-5xl mb-0.5 drop-shadow">🏎️</span>
+                    <span class="text-base sm:text-lg font-bold leading-tight">Taller de Llantas</span>
+                    <span class="mt-1 bg-white/30 px-2.5 py-0.5 rounded-full text-xs font-bold">⚙️ Ruedas</span>
+                </button>
+                <!-- 14. Huevos de Dino -->
+                <button onclick="launchMiniGame('dinoeggs')" class="toy-btn bg-gradient-to-br from-lime-500 to-green-600 rounded-[1.8rem] p-2.5 flex flex-col items-center justify-center text-white">
+                    <span class="text-4xl sm:text-5xl mb-0.5 drop-shadow">🥚</span>
+                    <span class="text-base sm:text-lg font-bold leading-tight">Huevos de Dino</span>
+                    <span class="mt-1 bg-white/30 px-2.5 py-0.5 rounded-full text-xs font-bold">🦖 Sorpresa</span>
+                </button>
+                <!-- 15. ¡A Compartir! -->
+                <button onclick="launchMiniGame('sharing')" class="toy-btn bg-gradient-to-br from-pink-500 to-rose-600 rounded-[1.8rem] p-2.5 flex flex-col items-center justify-center text-white">
+                    <span class="text-4xl sm:text-5xl mb-0.5 drop-shadow">🍰</span>
+                    <span class="text-base sm:text-lg font-bold leading-tight">¡A Compartir!</span>
+                    <span class="mt-1 bg-white/30 px-2.5 py-0.5 rounded-full text-xs font-bold">💖 Picnic</span>
+                </button>
+                <!-- 16. Obra de Pandi -->
+                <button onclick="launchMiniGame('builder')" class="toy-btn bg-gradient-to-br from-orange-500 to-amber-700 rounded-[1.8rem] p-2.5 flex flex-col items-center justify-center text-white">
+                    <span class="text-4xl sm:text-5xl mb-0.5 drop-shadow">🏗️</span>
+                    <span class="text-base sm:text-lg font-bold leading-tight">Obra de Pandi</span>
+                    <span class="mt-1 bg-white/30 px-2.5 py-0.5 rounded-full text-xs font-bold">🔧 Construir</span>
+                </button>
+                <!-- 17. Manitas Limpias -->
+                <button onclick="launchMiniGame('washhands')" class="toy-btn bg-gradient-to-br from-sky-400 to-cyan-600 rounded-[1.8rem] p-2.5 flex flex-col items-center justify-center text-white">
+                    <span class="text-4xl sm:text-5xl mb-0.5 drop-shadow">🧼</span>
+                    <span class="text-base sm:text-lg font-bold leading-tight">Manitas Limpias</span>
+                    <span class="mt-1 bg-white/30 px-2.5 py-0.5 rounded-full text-xs font-bold">🫧 Higiene</span>
+                </button>
+                <!-- 18. ¿Quién Toca? -->
+                <button onclick="launchMiniGame('door')" class="toy-btn bg-gradient-to-br from-indigo-500 to-blue-700 rounded-[1.8rem] p-2.5 flex flex-col items-center justify-center text-white">
+                    <span class="text-4xl sm:text-5xl mb-0.5 drop-shadow">🚪</span>
+                    <span class="text-base sm:text-lg font-bold leading-tight">¿Quién Toca?</span>
+                    <span class="mt-1 bg-white/30 px-2.5 py-0.5 rounded-full text-xs font-bold">🛡️ Seguridad</span>
+                </button>
+                <!-- 19. Ambulancia -->
+                <button onclick="launchMiniGame('ambulance')" class="toy-btn bg-gradient-to-br from-rose-500 to-pink-600 rounded-[1.8rem] p-2.5 flex flex-col items-center justify-center text-white">
+                    <span class="text-4xl sm:text-5xl mb-0.5 drop-shadow">🚑</span>
+                    <span class="text-base sm:text-lg font-bold leading-tight">Ambulancia</span>
+                    <span class="mt-1 bg-white/30 px-2.5 py-0.5 rounded-full text-xs font-bold">🩹 Doctor</span>
+                </button>
+                <!-- 20. Arma el Camión -->
+                <button onclick="launchMiniGame('assemble')" class="toy-btn bg-gradient-to-br from-red-500 to-amber-600 rounded-[1.8rem] p-2.5 flex flex-col items-center justify-center text-white">
+                    <span class="text-4xl sm:text-5xl mb-0.5 drop-shadow">🚒</span>
+                    <span class="text-base sm:text-lg font-bold leading-tight">Arma el Camión</span>
+                    <span class="mt-1 bg-white/30 px-2.5 py-0.5 rounded-full text-xs font-bold">⚙️ Piezas</span>
+                </button>
+                <!-- 21. Baño de Dinos -->
+                <button onclick="launchMiniGame('dinobath')" class="toy-btn bg-gradient-to-br from-cyan-500 to-blue-600 rounded-[1.8rem] p-2.5 flex flex-col items-center justify-center text-white">
+                    <span class="text-4xl sm:text-5xl mb-0.5 drop-shadow">🚿</span>
+                    <span class="text-base sm:text-lg font-bold leading-tight">Baño de Dinos</span>
+                    <span class="mt-1 bg-white/30 px-2.5 py-0.5 rounded-full text-xs font-bold">🦕 Burbujas</span>
+                </button>
+                <!-- 22. Museo de Huesos -->
+                <button onclick="launchMiniGame('dinobones')" class="toy-btn bg-gradient-to-br from-amber-500 to-stone-600 rounded-[1.8rem] p-2.5 flex flex-col items-center justify-center text-white">
+                    <span class="text-4xl sm:text-5xl mb-0.5 drop-shadow">🦴</span>
+                    <span class="text-base sm:text-lg font-bold leading-tight">Museo de Huesos</span>
+                    <span class="mt-1 bg-white/30 px-2.5 py-0.5 rounded-full text-xs font-bold">🦖 Fósiles</span>
+                </button>
+                <!-- 23. Comida de Dinos -->
+                <button onclick="launchMiniGame('dinofood')" class="toy-btn bg-gradient-to-br from-emerald-500 to-lime-600 rounded-[1.8rem] p-2.5 flex flex-col items-center justify-center text-white">
+                    <span class="text-4xl sm:text-5xl mb-0.5 drop-shadow">🥗</span>
+                    <span class="text-base sm:text-lg font-bold leading-tight">Comida de Dinos</span>
+                    <span class="mt-1 bg-white/30 px-2.5 py-0.5 rounded-full text-xs font-bold">🥦 🍗</span>
+                </button>
+                <!-- 24. Piscina Segura -->
+                <button onclick="launchMiniGame('poolsafety')" class="toy-btn bg-gradient-to-br from-blue-400 to-cyan-500 rounded-[1.8rem] p-2.5 flex flex-col items-center justify-center text-white">
+                    <span class="text-4xl sm:text-5xl mb-0.5 drop-shadow">🏊</span>
+                    <span class="text-base sm:text-lg font-bold leading-tight">Piscina Segura</span>
+                    <span class="mt-1 bg-white/30 px-2.5 py-0.5 rounded-full text-xs font-bold">🦆 Flotador</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- CONTENEDOR DINÁMICO DE MINI-JUEGOS -->
+        <section id="screen-game" class="hidden w-full max-w-4xl h-full flex flex-col items-center justify-between py-1">
+            <!-- Cabecera con Pandi guía animado y reto -->
+            <div class="w-full flex items-center justify-center gap-3 bg-white/95 backdrop-blur rounded-3xl px-4 py-2 md:py-2.5 shadow-lg border-4 border-sky-300 shrink-0">
+                <div id="game-panda" onclick="repeatInstruction()" class="cursor-pointer w-12 h-12 md:w-16 md:h-16 shrink-0 transition-transform">
+                    <svg viewBox="0 0 200 200" class="w-full h-full">
+                        <circle cx="48" cy="48" r="26" fill="#1E293B"/>
+                        <circle cx="152" cy="48" r="26" fill="#1E293B"/>
+                        <ellipse cx="100" cy="108" rx="76" ry="68" fill="#FFFFFF"/>
+                        <ellipse cx="68" cy="102" rx="22" ry="26" fill="#1E293B"/>
+                        <ellipse cx="132" cy="102" rx="22" ry="26" fill="#1E293B"/>
+                        <g class="panda-eye">
+                            <circle cx="70" cy="100" r="9" fill="#38BDF8"/><circle cx="70" cy="100" r="4.5" fill="#0F172A"/><circle cx="67" cy="97" r="2.5" fill="#FFFFFF"/>
+                            <circle cx="130" cy="100" r="9" fill="#38BDF8"/><circle cx="130" cy="100" r="4.5" fill="#0F172A"/><circle cx="127" cy="97" r="2.5" fill="#FFFFFF"/>
+                        </g>
+                        <ellipse cx="48" cy="126" rx="12" ry="7" fill="#FDA4AF"/>
+                        <ellipse cx="152" cy="126" rx="12" ry="7" fill="#FDA4AF"/>
+                        <ellipse cx="100" cy="122" rx="11" ry="7" fill="#1E293B"/>
+                        <path id="panda-mouth" d="M 84 136 Q 100 152 116 136" stroke="#1E293B" stroke-width="6" fill="none" stroke-linecap="round"/>
+                        <path d="M 60 44 Q 100 15 140 44 Z" fill="#D97706"/>
+                        <ellipse cx="100" cy="46" rx="56" ry="9" fill="#FBBF24"/>
+                    </svg>
+                </div>
+                <h2 id="game-instruction" class="text-lg sm:text-xl md:text-3xl font-bold text-slate-800 text-center leading-tight">
+                    ¡Vamos a jugar!
+                </h2>
+            </div>
+
+            <!-- Escenario interactivo central -->
+            <div id="game-stage" class="w-full flex-1 my-2 md:my-3 flex flex-col items-center justify-center bg-white/85 backdrop-blur-sm rounded-[2.5rem] p-3 md:p-4 shadow-inner border-4 border-white overflow-hidden">
+            </div>
+
+            <!-- Barra inferior de opciones táctiles -->
+            <div id="game-options" class="w-full flex items-center justify-center gap-3 md:gap-5 min-h-[86px] md:min-h-[110px] shrink-0">
+            </div>
+        </section>
+
+        <!-- MODAL ÁLBUM DE ESTRELLAS (28 STICKERS) -->
+        <div id="modal-album" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-sm flex items-center justify-center p-3">
+            <div class="bg-gradient-to-b from-amber-100 to-yellow-50 border-8 border-amber-400 rounded-[2.5rem] max-w-2xl w-full p-5 text-center shadow-2xl relative flex flex-col max-h-[88vh]">
+                <button onclick="closeAlbum()" aria-label="Cerrar álbum"
+                    class="toy-btn absolute -top-5 -right-5 bg-rose-500 text-white rounded-full w-14 h-14 text-3xl font-bold flex items-center justify-center">
+                    ✖
+                </button>
+                <h2 class="text-2xl sm:text-3xl md:text-4xl font-bold text-amber-800 mb-1">🌟 Álbum de 28 Stickers 🌟</h2>
+                <p class="text-base md:text-xl text-amber-700 font-semibold mb-3">¡Gana estrellas jugando para desbloquear todos!</p>
+                
+                <div id="stickers-grid" class="menu-scroll grid grid-cols-4 sm:grid-cols-4 gap-2.5 md:gap-3 my-2 overflow-y-auto px-1 flex-1">
+                </div>
+
+                <button onclick="closeAlbum()"
+                    class="toy-btn mt-3 bg-gradient-to-b from-lime-400 to-green-600 text-white rounded-full px-8 py-3 text-xl md:text-2xl font-bold self-center">
+                    ¡Seguir Jugando!
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        /* ==========================================================================
+           1. ESTADO GLOBAL Y COLECCIÓN DE 28 STICKERS
+           ========================================================================== */
+        const state = {
+            stars: parseInt(localStorage.getItem('pandi_stars') || '0', 10),
+            muted: false,
+            currentScreen: 'welcome',
+            currentGame: null,
+            lastInstruction: '',
+            roundLocked: false,
+            fruitsTarget: 0,
+            fruitsCounted: 0
+        };
+
+        const STICKERS = [
+            { emoji: '🐼', req: 1, name: 'Pandi Explorador' },
+            { emoji: '🐵', req: 2, name: 'Monito Amigo' },
+            { emoji: '🐘', req: 3, name: 'Elefanta Morada' },
+            { emoji: '🧼', req: 4, name: 'Jabón Burbujas' },
+            { emoji: '🛡️', req: 5, name: 'Casa Segura' },
+            { emoji: '🚑', req: 6, name: 'Ambulancia Feliz' },
+            { emoji: '🩹', req: 8, name: 'Curita Mágica' },
+            { emoji: '🏎️', req: 10, name: 'Coche Carreras' },
+            { emoji: '🦖', req: 12, name: 'Bebé T-Rex' },
+            { emoji: '🥚', req: 14, name: 'Huevo Sorpresa' },
+            { emoji: '🍰', req: 16, name: 'Pastel Picnic' },
+            { emoji: '👷', req: 18, name: 'Pandi Constructor' },
+            { emoji: '🚒', req: 20, name: 'Camión Bomberos' },
+            { emoji: '🚿', req: 22, name: 'Ducha Burbujas' },
+            { emoji: '🦴', req: 24, name: 'Fósil Museo' },
+            { emoji: '🥦', req: 26, name: 'Dino Saludable' },
+            { emoji: '🦆', req: 28, name: 'Flotador Patito' },
+            { emoji: '🦷', req: 30, name: 'Diente Brillante' },
+            { emoji: '🦄', req: 33, name: 'Unicornio Mágico' },
+            { emoji: '🚀', req: 36, name: 'Cohete Espacial' },
+            { emoji: '👑', req: 39, name: 'Corona Real' },
+            { emoji: '🌈', req: 42, name: 'Arcoíris Feliz' },
+            { emoji: '🐬', req: 45, name: 'Delfín Saltarín' },
+            { emoji: '🎨', req: 48, name: 'Artista Genial' },
+            { emoji: '🍦', req: 52, name: 'Helado Rico' },
+            { emoji: '🚂', req: 56, name: 'Tren Chú-Chú' },
+            { emoji: '🦕', req: 60, name: 'Diplodocus Azul' },
+            { emoji: '🏆', req: 65, name: 'Copa Campeón' }
+        ];
+
+        /* ==========================================================================
+           2. MOTOR DE AUDIO REALISTA SINTETIZADO (WEB AUDIO API)
+           ========================================================================== */
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new AudioContext();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playTone(freq, type = 'sine', duration = 0.2, startTimeOffset = 0, volume = 0.25) {
+            if (state.muted) return;
+            try {
+                initAudio();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime + startTimeOffset);
+
+                gain.gain.setValueAtTime(volume, audioCtx.currentTime + startTimeOffset);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + startTimeOffset + duration);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                osc.start(audioCtx.currentTime + startTimeOffset);
+                osc.stop(audioCtx.currentTime + startTimeOffset + duration);
+            } catch (e) {}
+        }
+
+        // Sonidos realistas temáticos
+        function playRealisticFX(fxType) {
+            if (state.muted) return;
+            try {
+                initAudio();
+                const now = audioCtx.currentTime;
+
+                if (fxType === 'water') {
+                    // Chorro de agua con ruido filtrado suave + gotitas
+                    const bufferSize = audioCtx.sampleRate * 0.45;
+                    const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+                    const data = buffer.getChannelData(0);
+                    for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+
+                    const noise = audioCtx.createBufferSource();
+                    noise.buffer = buffer;
+                    const filter = audioCtx.createBiquadFilter();
+                    filter.type = 'bandpass';
+                    filter.frequency.setValueAtTime(900, now);
+                    filter.Q.setValueAtTime(2.5, now);
+
+                    const gain = audioCtx.createGain();
+                    gain.gain.setValueAtTime(0.18, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+
+                    noise.connect(filter);
+                    filter.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    noise.start(now);
+                    playTone(740, 'sine', 0.1, 0.12, 0.2);
+                    playTone(980, 'sine', 0.12, 0.25, 0.2);
+                } else if (fxType === 'bubble') {
+                    // Burbuja explotando con barrido ascendente
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(420, now);
+                    osc.frequency.exponentialRampToValueAtTime(1150, now + 0.14);
+                    gain.gain.setValueAtTime(0.25, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.15);
+                } else if (fxType === 'crunch') {
+                    // Masticar crujiente ("ñam ñam")
+                    [0, 0.16].forEach(offset => {
+                        const bufferSize = audioCtx.sampleRate * 0.1;
+                        const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+                        const data = buffer.getChannelData(0);
+                        for (let i = 0; i < bufferSize; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.35));
+                        const noise = audioCtx.createBufferSource();
+                        noise.buffer = buffer;
+                        const filter = audioCtx.createBiquadFilter();
+                        filter.type = 'highpass';
+                        filter.frequency.setValueAtTime(600, now + offset);
+                        const gain = audioCtx.createGain();
+                        gain.gain.setValueAtTime(0.3, now + offset);
+                        noise.connect(filter);
+                        filter.connect(gain);
+                        gain.connect(audioCtx.destination);
+                        noise.start(now + offset);
+                    });
+                } else if (fxType === 'horn') {
+                    // Claxon doble realista
+                    playTone(440, 'sawtooth', 0.13, 0, 0.2);
+                    playTone(554.37, 'sawtooth', 0.24, 0.15, 0.22);
+                } else if (fxType === 'siren') {
+                    // Sirena de emergencia
+                    playTone(660, 'triangle', 0.18, 0, 0.28);
+                    playTone(880, 'triangle', 0.22, 0.18, 0.28);
+                    playTone(660, 'triangle', 0.18, 0.4, 0.25);
+                } else if (fxType === 'roar') {
+                    // Rugido amistoso de bebé dinosaurio
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(210, now);
+                    osc.frequency.linearRampToValueAtTime(290, now + 0.15);
+                    osc.frequency.exponentialRampToValueAtTime(130, now + 0.45);
+                    gain.gain.setValueAtTime(0.24, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.46);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.46);
+                } else if (fxType === 'hammer') {
+                    // Golpe de herramienta
+                    playTone(180, 'square', 0.08, 0, 0.3);
+                    playTone(120, 'triangle', 0.12, 0.04, 0.3);
+                }
+            } catch (e) {}
+        }
+
+        function playPopSound(pitchIndex = 0) {
+            const notes = [523.25, 587.33, 659.25, 698.46, 783.99, 880.00, 987.77, 1046.50];
+            const freq = notes[pitchIndex % notes.length];
+            playTone(freq, 'triangle', 0.22, 0, 0.3);
+            playTone(freq * 2, 'sine', 0.12, 0, 0.1);
+        }
+
+        function playSuccessSound() {
+            playTone(523.25, 'triangle', 0.18, 0, 0.3);
+            playTone(659.25, 'triangle', 0.18, 0.11, 0.3);
+            playTone(783.99, 'triangle', 0.18, 0.22, 0.3);
+            playTone(1046.50, 'triangle', 0.45, 0.33, 0.35);
+        }
+
+        function playBoingSound() {
+            if (state.muted) return;
+            try {
+                initAudio();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(300, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(160, audioCtx.currentTime + 0.25);
+                gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.28);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.28);
+            } catch (e) {}
+        }
+
+        function spawnVisualParticles(x, y, emojis = ['✨', '⭐']) {
+            for (let i = 0; i < 8; i++) {
+                const el = document.createElement('div');
+                el.className = 'fx-particle text-2xl md:text-3xl';
+                el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                el.style.left = (x + (Math.random() - 0.5) * 40) + 'px';
+                el.style.top = (y + (Math.random() - 0.5) * 30) + 'px';
+                el.style.setProperty('--tx', ((Math.random() - 0.5) * 160) + 'px');
+                el.style.setProperty('--ty', (-50 - Math.random() * 90) + 'px');
+                document.body.appendChild(el);
+                setTimeout(() => el.remove(), 1150);
+            }
+        }
+
+        /* ==========================================================================
+           3. SÍNTESIS DE VOZ EN ESPAÑOL CON ANIMACIÓN DE BOCA DE PANDI
+           ========================================================================== */
+        let spanishVoice = null;
+
+        function loadVoices() {
+            if (!('speechSynthesis' in window)) return;
+            const voices = window.speechSynthesis.getVoices();
+            spanishVoice = voices.find(v => v.lang === 'es-MX') ||
+                           voices.find(v => v.lang.startsWith('es-419')) ||
+                           voices.find(v => v.lang.startsWith('es')) ||
+                           null;
+        }
+
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.onvoiceschanged = loadVoices;
+            loadVoices();
+        }
+
+        function setPandaTalking(isTalking) {
+            const mouth = document.getElementById('panda-mouth');
+            if (!mouth) return;
+            if (isTalking) {
+                mouth.setAttribute('d', 'M 84 134 Q 100 156 116 134 Z');
+                mouth.setAttribute('fill', '#FB7185');
+                mouth.classList.add('panda-talking');
+            } else {
+                mouth.setAttribute('d', 'M 84 136 Q 100 152 116 136');
+                mouth.setAttribute('fill', 'none');
+                mouth.classList.remove('panda-talking');
+            }
+        }
+
+        function speak(text, saveAsInstruction = false) {
+            if (saveAsInstruction) state.lastInstruction = text;
+            if (state.muted || !('speechSynthesis' in window)) return;
+
+            try {
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(text);
+                if (spanishVoice) utterance.voice = spanishVoice;
+                utterance.lang = 'es-MX';
+                utterance.pitch = 1.22;
+                utterance.rate = 0.92;
+                utterance.onstart = () => setPandaTalking(true);
+                utterance.onend = () => setPandaTalking(false);
+                utterance.onerror = () => setPandaTalking(false);
+                window.speechSynthesis.speak(utterance);
+            } catch (e) {}
+        }
+
+        function repeatInstruction() {
+            playPopSound(2);
+            const panda = document.getElementById('game-panda');
+            if (panda) {
+                panda.classList.remove('animate-celebrate');
+                void panda.offsetWidth;
+                panda.classList.add('animate-celebrate');
+            }
+            if (state.lastInstruction) speak(state.lastInstruction, false);
+        }
+
+        function toggleMute() {
+            state.muted = !state.muted;
+            document.getElementById('mute-icon').textContent = state.muted ? '🔇' : '🔊';
+            if (state.muted && 'speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                setPandaTalking(false);
+            } else if (!state.muted) {
+                playPopSound(4);
+            }
+        }
+
+        /* ==========================================================================
+           4. NAVEGACIÓN, RECOMPENSAS Y ÁLBUM
+           ========================================================================== */
+        function updateStarsUI() {
+            document.getElementById('star-count').textContent = state.stars;
+            localStorage.setItem('pandi_stars', state.stars.toString());
+        }
+
+        function startGame() {
+            initAudio();
+            playSuccessSound();
+            goHome();
+            speak('¡Hola amiguito! Soy Pandi. ¿A qué mini-juego quieres jugar hoy?', true);
+        }
+
+        function petPanda() {
+            playPopSound(5);
+            const phrases = [
+                '¡Hola! ¡Qué alegría verte!',
+                '¡Me haces cosquillas! ¡Jajaja!',
+                '¡Vamos a aprender jugando!',
+                '¡Eres súper inteligente!'
+            ];
+            speak(phrases[Math.floor(Math.random() * phrases.length)], false);
+        }
+
+        function goHome() {
+            playPopSound(0);
+            state.currentScreen = 'menu';
+            state.currentGame = null;
+            state.roundLocked = false;
+
+            document.getElementById('screen-welcome').classList.add('hidden');
+            document.getElementById('screen-game').classList.add('hidden');
+            document.getElementById('screen-menu').classList.remove('hidden');
+            document.getElementById('btn-home').classList.add('hidden');
+            state.lastInstruction = '¡Toca una tarjeta para jugar!';
+        }
+
+        function launchMiniGame(gameType) {
+            playPopSound(3);
+            state.currentScreen = 'game';
+            state.currentGame = gameType;
+            state.roundLocked = false;
+
+            document.getElementById('screen-menu').classList.add('hidden');
+            document.getElementById('screen-game').classList.remove('hidden');
+            document.getElementById('btn-home').classList.remove('hidden');
+
+            nextRound();
+        }
+
+        function nextRound() {
+            state.roundLocked = false;
+            const handlers = {
+                fruits: setupFruitsRound,
+                shapes: setupShapesRound,
+                animals: setupAnimalsRound,
+                math: setupMathRound,
+                vowels: setupVowelsRound,
+                sizes: setupSizesRound,
+                puzzles: setupPuzzlesRound,
+                piano: setupPianoRound,
+                trucks: setupTrucksRound,
+                teeth: setupTeethRound,
+                paint: setupPaintRound,
+                memory: setupMemoryRound,
+                wheels: setupWheelsRound,
+                dinoeggs: setupDinoEggsRound,
+                sharing: setupSharingRound,
+                builder: setupBuilderRound,
+                washhands: setupWashHandsRound,
+                door: setupDoorRound,
+                ambulance: setupAmbulanceRound,
+                assemble: setupAssembleRound,
+                dinobath: setupDinoBathRound,
+                dinobones: setupDinoBonesRound,
+                dinofood: setupDinoFoodRound,
+                poolsafety: setupPoolSafetyRound
+            };
+            if (handlers[state.currentGame]) handlers[state.currentGame]();
+        }
+
+        function celebrateWin(customPraise = null) {
+            state.roundLocked = true;
+            state.stars += 1;
+            updateStarsUI();
+            playSuccessSound();
+            spawnConfetti();
+
+            const panda = document.getElementById('game-panda');
+            if (panda) {
+                panda.classList.remove('animate-celebrate');
+                void panda.offsetWidth;
+                panda.classList.add('animate-celebrate');
+            }
+
+            const praises = [
+                '¡Muy bien! ¡Ganaste una estrella!',
+                '¡Excelente trabajo!',
+                '¡Lo lograste! ¡Eres genial!',
+                '¡Bravo, bravo! ¡Fantástico!'
+            ];
+            speak(customPraise || praises[Math.floor(Math.random() * praises.length)], false);
+
+            setTimeout(() => {
+                if (state.currentScreen === 'game') nextRound();
+            }, 2600);
+        }
+
+        function spawnConfetti() {
+            const emojis = ['⭐', '🌟', '✨', '🎉', '🎈', '💖'];
+            for (let i = 0; i < 24; i++) {
+                const el = document.createElement('div');
+                el.className = 'fx-particle text-3xl';
+                el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                el.style.left = (20 + Math.random() * 60) + 'vw';
+                el.style.top = (25 + Math.random() * 30) + 'vh';
+                el.style.setProperty('--tx', ((Math.random() - 0.5) * 280) + 'px');
+                el.style.setProperty('--ty', (-80 - Math.random() * 140) + 'px');
+                document.body.appendChild(el);
+                setTimeout(() => el.remove(), 1200);
+            }
+        }
+
+        function openAlbum() {
+            playPopSound(4);
+            const grid = document.getElementById('stickers-grid');
+            grid.innerHTML = '';
+
+            STICKERS.forEach(s => {
+                const unlocked = state.stars >= s.req;
+                const card = document.createElement('div');
+                card.className = `rounded-3xl p-2.5 flex flex-col items-center justify-center border-4 transition-transform ${
+                    unlocked ? 'bg-white border-amber-400 shadow-md cursor-pointer hover:scale-105' : 'bg-amber-200/50 border-amber-300/60 opacity-65'
+                }`;
+                card.innerHTML = `
+                    <span class="text-4xl md:text-5xl mb-1 ${unlocked ? '' : 'grayscale blur-[1px]'}">${unlocked ? s.emoji : '🎁'}</span>
+                    <span class="text-xs font-bold text-amber-900 leading-tight">${unlocked ? s.name : s.req + ' ⭐'}</span>
+                `;
+                if (unlocked) {
+                    card.onclick = () => {
+                        playPopSound(6);
+                        card.classList.add('animate-celebrate');
+                        setTimeout(() => card.classList.remove('animate-celebrate'), 650);
+                        speak(s.name, false);
+                    };
+                }
+                grid.appendChild(card);
+            });
+
+            document.getElementById('modal-album').classList.remove('hidden');
+            speak(`Tienes ${state.stars} estrellas en tu álbum.`, false);
+        }
+
+        function closeAlbum() {
+            playPopSound(1);
+            document.getElementById('modal-album').classList.add('hidden');
+        }
+
+        /* ==========================================================================
+           5. MINI-JUEGO 1: CUENTA FRUTAS (CANASTA DE MIMBRE + NÚMEROS FLOTANTES)
+           ========================================================================== */
+        const FRUITS_DATA = [
+            { emoji: '🍎', name: 'manzanas', spark: '✨' },
+            { emoji: '🍌', name: 'plátanos', spark: '🌟' },
+            { emoji: '🍓', name: 'fresas', spark: '💖' },
+            { emoji: '🍊', name: 'naranjas', spark: '🍊' },
+            { emoji: '🍉', name: 'sandías', spark: '💧' }
+        ];
+        const NUMBER_WORDS = ['', 'Uno', 'Dos', 'Tres', 'Cuatro', 'Cinco', 'Seis', 'Siete', 'Ocho'];
+
+        function setupFruitsRound() {
+            const maxNum = state.stars < 5 ? 5 : 8;
+            const count = Math.floor(Math.random() * maxNum) + 1;
+            const fruit = FRUITS_DATA[Math.floor(Math.random() * FRUITS_DATA.length)];
+
+            state.fruitsTarget = count;
+            state.fruitsCounted = 0;
+
+            const instructionText = `¡Toca cada fruta para contar las ${fruit.name}!`;
+            document.getElementById('game-instruction').textContent = instructionText;
+            speak(instructionText, true);
+
+            const stage = document.getElementById('game-stage');
+            stage.innerHTML = `
+                <div class="relative w-full h-full flex flex-col items-center justify-center">
+                    <!-- Canasta de picnic ilustrada -->
+                    <div class="bg-gradient-to-b from-amber-100 to-amber-200 border-8 border-amber-500 rounded-[2.5rem] px-6 py-4 md:px-10 md:py-5 flex flex-wrap items-center justify-center gap-4 md:gap-6 max-w-2xl shadow-xl relative">
+                        ${Array.from({ length: count }).map((_, idx) => `
+                            <button id="fruit-item-${idx}" onclick="tapFruit(${idx}, '${fruit.spark}', event)"
+                                class="relative text-6xl md:text-8xl transition-all duration-200 hover:scale-110 active:scale-95 cursor-pointer">
+                                <span>${fruit.emoji}</span>
+                                <span id="fruit-num-${idx}" class="hidden absolute -top-3 -right-2 bg-rose-500 text-white text-xl md:text-2xl font-bold w-8 h-8 md:w-10 md:h-10 rounded-full items-center justify-center border-2 border-white shadow"></span>
+                            </button>
+                        `).join('')}
+                    </div>
+                    <div class="mt-3 flex items-center gap-2 bg-white px-6 py-1.5 rounded-full shadow-md border-2 border-rose-200">
+                        <span class="text-lg md:text-xl font-bold text-slate-600">Contadas:</span>
+                        <span id="count-badge" class="text-3xl md:text-4xl font-bold text-rose-600">0</span>
+                    </div>
+                </div>
+            `;
+
+            const options = generateNumberOptions(count, 1, Math.max(5, count + 2));
+            const btnColors = ['from-amber-400 to-orange-500', 'from-emerald-400 to-green-600', 'from-sky-400 to-blue-600'];
+            document.getElementById('game-options').innerHTML = options.map((num, i) => `
+                <button onclick="checkFruitAnswer(${num}, this)"
+                    class="toy-btn bg-gradient-to-b ${btnColors[i % 3]} text-white rounded-3xl w-24 h-24 md:w-32 md:h-32 text-5xl md:text-6xl font-bold flex items-center justify-center">
+                    ${num}
+                </button>
+            `).join('');
+        }
+
+        function tapFruit(idx, spark, ev) {
+            const el = document.getElementById(`fruit-item-${idx}`);
+            if (!el || el.dataset.counted === 'true') {
+                playPopSound(idx);
+                return;
+            }
+            el.dataset.counted = 'true';
+            state.fruitsCounted += 1;
+            el.classList.add('scale-110', '-translate-y-2', 'drop-shadow-[0_0_12px_#FACC15]');
+
+            const badge = document.getElementById(`fruit-num-${idx}`);
+            if (badge) {
+                badge.textContent = state.fruitsCounted;
+                badge.classList.remove('hidden');
+                badge.classList.add('flex');
+            }
+
+            playPopSound(state.fruitsCounted - 1);
+            spawnVisualParticles(ev.clientX || window.innerWidth / 2, ev.clientY || window.innerHeight / 2, [spark, '⭐']);
+            document.getElementById('count-badge').textContent = state.fruitsCounted;
+            speak(NUMBER_WORDS[state.fruitsCounted], false);
+
+            if (state.fruitsCounted === state.fruitsTarget) {
+                setTimeout(() => {
+                    const prompt = `¡Hay ${state.fruitsTarget}! Toca el número ${state.fruitsTarget}`;
+                    document.getElementById('game-instruction').textContent = prompt;
+                    speak(prompt, true);
+                }, 650);
+            }
+        }
+
+        function checkFruitAnswer(selected, btnEl) {
+            if (state.roundLocked) return;
+            if (selected === state.fruitsTarget) {
+                celebrateWin(`¡Sí! ¡Hay ${state.fruitsTarget}! ¡Muy bien!`);
+            } else {
+                playBoingSound();
+                btnEl.classList.add('animate-wiggle');
+                setTimeout(() => btnEl.classList.remove('animate-wiggle'), 500);
+                speak(`Ese es el ${selected}. ¡Cuenta otra vez las frutas!`, false);
+            }
+        }
+
+        /* ==========================================================================
+           6. MINI-JUEGO 2: FORMAS Y COLORES (MONSTRUITO COMELÓN INTERACTIVO)
+           ========================================================================== */
+        const SHAPES = [
+            { id: 'circle', name: 'el círculo', render: (c) => `<svg viewBox="0 0 100 100" class="w-24 h-24 md:w-28 md:h-28 drop-shadow"><circle cx="50" cy="50" r="42" fill="${c}" stroke="#FFFFFF" stroke-width="5"/><ellipse cx="36" cy="32" rx="10" ry="6" transform="rotate(-25 36 32)" fill="#FFFFFF" opacity="0.45"/></svg>` },
+            { id: 'square', name: 'el cuadrado', render: (c) => `<svg viewBox="0 0 100 100" class="w-24 h-24 md:w-28 md:h-28 drop-shadow"><rect x="12" y="12" width="76" height="76" rx="16" fill="${c}" stroke="#FFFFFF" stroke-width="5"/><rect x="22" y="20" width="24" height="8" rx="4" fill="#FFFFFF" opacity="0.45"/></svg>` },
+            { id: 'triangle', name: 'el triángulo', render: (c) => `<svg viewBox="0 0 100 100" class="w-24 h-24 md:w-28 md:h-28 drop-shadow"><polygon points="50,10 92,86 8,86" fill="${c}" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round"/></svg>` },
+            { id: 'star', name: 'la estrella', render: (c) => `<svg viewBox="0 0 100 100" class="w-24 h-24 md:w-28 md:h-28 drop-shadow"><polygon points="50,6 63,35 95,39 71,61 78,92 50,76 22,92 29,61 5,39 37,35" fill="${c}" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round"/></svg>` },
+            { id: 'heart', name: 'el corazón', render: (c) => `<svg viewBox="0 0 100 100" class="w-24 h-24 md:w-28 md:h-28 drop-shadow"><path d="M50 88 C20 65 6 46 6 28 C6 14 17 6 29 6 C38 6 46 11 50 19 C54 11 62 6 71 6 C83 6 94 14 94 28 C94 46 80 65 50 88 Z" fill="${c}" stroke="#FFFFFF" stroke-width="4"/></svg>` }
+        ];
+        const COLORS = [
+            { id: 'red', masc: 'rojo', fem: 'roja', hex: '#EF4444' },
+            { id: 'blue', masc: 'azul', fem: 'azul', hex: '#3B82F6' },
+            { id: 'yellow', masc: 'amarillo', fem: 'amarilla', hex: '#FACC15' },
+            { id: 'green', masc: 'verde', fem: 'verde', hex: '#22C55E' },
+            { id: 'purple', masc: 'morado', fem: 'morada', hex: '#A855F7' }
+        ];
+
+        function setupShapesRound() {
+            const combos = [];
+            while (combos.length < 3) {
+                const s = SHAPES[Math.floor(Math.random() * SHAPES.length)];
+                const c = COLORS[Math.floor(Math.random() * COLORS.length)];
+                const key = `${s.id}-${c.id}`;
+                if (!combos.some(item => item.key === key)) {
+                    const fullName = `${s.name} ${s.id === 'star' ? c.fem : c.masc}`;
+                    combos.push({ key, shape: s, color: c, fullName });
+                }
+            }
+            const target = combos[Math.floor(Math.random() * combos.length)];
+            const prompt = `¡Alimenta al monstruito con ${target.fullName}!`;
+            document.getElementById('game-instruction').textContent = prompt;
+            speak(prompt, true);
+
+            document.getElementById('game-stage').innerHTML = `
+                <div id="shape-monster" class="animate-float bg-gradient-to-b from-indigo-400 to-indigo-700 border-8 border-indigo-200 rounded-[3rem] px-9 py-5 flex flex-col items-center shadow-2xl">
+                    <div class="flex gap-8 mb-3">
+                        <div class="w-10 h-10 bg-white rounded-full flex items-center justify-center shadow"><div class="w-5 h-5 bg-slate-900 rounded-full"></div></div>
+                        <div class="w-10 h-10 bg-white rounded-full flex items-center justify-center shadow"><div class="w-5 h-5 bg-slate-900 rounded-full"></div></div>
+                    </div>
+                    <div id="monster-mouth" class="w-32 h-16 bg-indigo-950 rounded-b-full border-4 border-pink-400 flex items-center justify-center overflow-hidden">
+                        <span class="text-white/80 text-base font-bold">¡ÑAM ÑAM!</span>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('game-options').innerHTML = combos.map(item => `
+                <button onclick="checkShapeAnswer('${item.key}', '${target.key}', '${item.fullName}', this)"
+                    class="toy-btn bg-white rounded-[2rem] p-3 md:p-4 flex items-center justify-center">
+                    ${item.shape.render(item.color.hex)}
+                </button>
+            `).join('');
+        }
+
+        function checkShapeAnswer(selectedKey, targetKey, selectedName, btnEl) {
+            if (state.roundLocked) return;
+            if (selectedKey === targetKey) {
+                playRealisticFX('crunch');
+                const monster = document.getElementById('shape-monster');
+                const mouth = document.getElementById('monster-mouth');
+                if (monster) monster.classList.add('animate-celebrate');
+                if (mouth) mouth.innerHTML = `<span class="text-3xl">😋💖</span>`;
+                celebrateWin(`¡Ñam ñam! ¡Qué rico ${selectedName.replace('el ', '').replace('la ', '')}!`);
+            } else {
+                playBoingSound();
+                btnEl.classList.add('animate-wiggle');
+                setTimeout(() => btnEl.classList.remove('animate-wiggle'), 500);
+                speak(`Ese es ${selectedName}. ¡Busca el correcto!`, false);
+            }
+        }
+
+        /* ==========================================================================
+           7. MINI-JUEGO 3: GRANJA ANIMAL (GRANERO DE MADERA Y ANIMALES EXPRESIVOS)
+           ========================================================================== */
+        const ANIMALS = [
+            { id: 'cow', name: 'la vaca', emoji: '🐮', soundText: '¡Muuuu!', bg: 'from-pink-300 to-rose-400' },
+            { id: 'dog', name: 'el perrito', emoji: '🐶', soundText: '¡Guau, guau!', bg: 'from-amber-300 to-orange-400' },
+            { id: 'cat', name: 'el gatito', emoji: '🐱', soundText: '¡Miauuu!', bg: 'from-purple-300 to-indigo-400' },
+            { id: 'duck', name: 'el patito', emoji: '🦆', soundText: '¡Cuac, cuac!', bg: 'from-yellow-300 to-amber-400' },
+            { id: 'pig', name: 'el cerdito', emoji: '🐷', soundText: '¡Oinc, oinc!', bg: 'from-rose-300 to-pink-500' },
+            { id: 'sheep', name: 'la oveja', emoji: '🐑', soundText: '¡Beeee!', bg: 'from-sky-300 to-cyan-400' },
+            { id: 'lion', name: 'el león', emoji: '🦁', soundText: '¡Grrrr, roar!', bg: 'from-orange-400 to-red-500' },
+            { id: 'frog', name: 'la ranita', emoji: '🐸', soundText: '¡Croac, croac!', bg: 'from-lime-400 to-green-500' }
+        ];
+
+        function setupAnimalsRound() {
+            const shuffled = [...ANIMALS].sort(() => Math.random() - 0.5).slice(0, 4);
+            const target = shuffled[Math.floor(Math.random() * shuffled.length)];
+            const askBySound = Math.random() > 0.45;
+            const prompt = askBySound ? `¿Quién hace ${target.soundText}?` : `¡Toca ${target.name}!`;
+
+            document.getElementById('game-instruction').textContent = prompt;
+            speak(prompt, true);
+
+            document.getElementById('game-stage').innerHTML = `
+                <div class="bg-red-700/15 border-4 border-red-400 rounded-[2.5rem] p-3 md:p-5 w-full max-w-2xl h-full flex items-center justify-center">
+                    <div class="grid grid-cols-2 gap-4 md:gap-6 w-full h-full place-items-center">
+                        ${shuffled.map(animal => `
+                            <button onclick="checkAnimalAnswer('${animal.id}', '${target.id}', '${animal.name}', '${animal.soundText}', this)"
+                                class="toy-btn w-full h-full max-h-40 bg-gradient-to-br ${animal.bg} rounded-[2rem] flex flex-col items-center justify-center p-2">
+                                <span class="text-6xl md:text-7xl drop-shadow-md">${animal.emoji}</span>
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('game-options').innerHTML = `
+                <button onclick="repeatInstruction()"
+                    class="toy-btn bg-amber-400 text-amber-950 rounded-full px-8 py-3.5 text-xl md:text-2xl font-bold flex items-center gap-3">
+                    <span>🔊</span><span>Escuchar sonido</span>
+                </button>
+            `;
+        }
+
+        function checkAnimalAnswer(selectedId, targetId, name, soundText, btnEl) {
+            if (state.roundLocked) return;
+            if (selectedId === targetId) {
+                btnEl.classList.add('animate-celebrate');
+                celebrateWin(`${soundText} ¡Sí, es ${name}! ¡Muy bien!`);
+            } else {
+                playBoingSound();
+                btnEl.classList.add('animate-wiggle');
+                setTimeout(() => btnEl.classList.remove('animate-wiggle'), 500);
+                speak(`${soundText} Ese es ${name}. ¡Busca otra vez!`, false);
+            }
+        }
+
+        /* ==========================================================================
+           8. MINI-JUEGO 4: SUMA MÁGICA
+           ========================================================================== */
+        const MATH_ITEMS = [
+            { emoji: '🎈', name: 'globos' },
+            { emoji: '⭐', name: 'estrellas' },
+            { emoji: '🍪', name: 'galletas' },
+            { emoji: '🚗', name: 'carritos' },
+            { emoji: '🦋', name: 'mariposas' }
+        ];
+
+        function setupMathRound() {
+            const a = Math.floor(Math.random() * 4) + 1;
+            const b = Math.floor(Math.random() * 3) + 1;
+            const total = a + b;
+            const item = MATH_ITEMS[Math.floor(Math.random() * MATH_ITEMS.length)];
+
+            const prompt = `¿Cuántos ${item.name} hay en total? ${a} más ${b}`;
+            document.getElementById('game-instruction').textContent = `${a} + ${b} = ?`;
+            speak(prompt, true);
+
+            document.getElementById('game-stage').innerHTML = `
+                <div class="flex flex-wrap items-center justify-center gap-2 md:gap-5 w-full">
+                    <div class="bg-sky-100 border-4 border-sky-300 rounded-3xl p-3 md:p-5 flex flex-col items-center shadow-md">
+                        <div class="flex flex-wrap justify-center gap-1.5 text-4xl md:text-6xl max-w-[160px] md:max-w-[220px]">
+                            ${Array.from({ length: a }).map((_, i) => `<span onclick="playPopSound(${i})" class="cursor-pointer hover:scale-125 transition-transform">${item.emoji}</span>`).join('')}
+                        </div>
+                        <span class="mt-2 text-2xl md:text-3xl font-bold text-sky-700">${a}</span>
+                    </div>
+                    <span class="text-4xl md:text-6xl font-bold text-amber-500 drop-shadow">+</span>
+                    <div class="bg-pink-100 border-4 border-pink-300 rounded-3xl p-3 md:p-5 flex flex-col items-center shadow-md">
+                        <div class="flex flex-wrap justify-center gap-1.5 text-4xl md:text-6xl max-w-[160px] md:max-w-[220px]">
+                            ${Array.from({ length: b }).map((_, i) => `<span onclick="playPopSound(${i+2})" class="cursor-pointer hover:scale-125 transition-transform">${item.emoji}</span>`).join('')}
+                        </div>
+                        <span class="mt-2 text-2xl md:text-3xl font-bold text-pink-700">${b}</span>
+                    </div>
+                    <span class="text-4xl md:text-6xl font-bold text-emerald-500 drop-shadow">=</span>
+                    <div id="math-result-box" class="w-16 h-16 md:w-20 md:h-20 bg-amber-100 border-4 border-dashed border-amber-400 rounded-2xl flex items-center justify-center text-4xl md:text-5xl font-bold text-amber-600">?</div>
+                </div>
+            `;
+
+            const options = generateNumberOptions(total, 2, 7);
+            const btnColors = ['from-purple-400 to-indigo-500', 'from-amber-400 to-orange-500', 'from-emerald-400 to-teal-500'];
+            document.getElementById('game-options').innerHTML = options.map((num, i) => `
+                <button onclick="checkMathAnswer(${num}, ${total}, ${a}, ${b}, this)"
+                    class="toy-btn bg-gradient-to-b ${btnColors[i % 3]} text-white rounded-3xl w-24 h-24 md:w-32 md:h-32 text-5xl md:text-6xl font-bold flex items-center justify-center">
+                    ${num}
+                </button>
+            `).join('');
+        }
+
+        function checkMathAnswer(selected, total, a, b, btnEl) {
+            if (state.roundLocked) return;
+            if (selected === total) {
+                const resBox = document.getElementById('math-result-box');
+                if (resBox) {
+                    resBox.textContent = total;
+                    resBox.className = 'w-16 h-16 md:w-20 md:h-20 bg-emerald-400 border-4 border-white rounded-2xl flex items-center justify-center text-4xl md:text-5xl font-bold text-white animate-celebrate shadow';
+                }
+                document.getElementById('game-instruction').textContent = `${a} + ${b} = ${total} ⭐`;
+                celebrateWin(`¡Exacto! ${a} más ${b} son ${total}. ¡Genial!`);
+            } else {
+                playBoingSound();
+                btnEl.classList.add('animate-wiggle');
+                setTimeout(() => btnEl.classList.remove('animate-wiggle'), 500);
+                speak(`Ese es el ${selected}. ¡Cuenta todos los dibujos juntos!`, false);
+            }
+        }
+
+        /* ==========================================================================
+           9. MINI-JUEGO 5: CAZADOR DE VOCALES
+           ========================================================================== */
+        const VOWELS_DATA = [
+            { letter: 'A', word: 'Abeja', emoji: '🐝' },
+            { letter: 'A', word: 'Avión', emoji: '✈️' },
+            { letter: 'E', word: 'Elefante', emoji: '🐘' },
+            { letter: 'E', word: 'Estrella', emoji: '⭐' },
+            { letter: 'I', word: 'Isla', emoji: '🏝️' },
+            { letter: 'I', word: 'Iglú', emoji: '⛺' },
+            { letter: 'O', word: 'Oso', emoji: '🐻' },
+            { letter: 'O', word: 'Oveja', emoji: '🐑' },
+            { letter: 'U', word: 'Uva', emoji: '🍇' },
+            { letter: 'U', word: 'Unicornio', emoji: '🦄' }
+        ];
+
+        function setupVowelsRound() {
+            const target = VOWELS_DATA[Math.floor(Math.random() * VOWELS_DATA.length)];
+            const distractors = ['A', 'E', 'I', 'O', 'U'].filter(l => l !== target.letter).sort(() => Math.random() - 0.5).slice(0, 2);
+            const choices = [target.letter, ...distractors].sort(() => Math.random() - 0.5);
+
+            const prompt = `¿Con qué vocal empieza ${target.word}? ¡Toca la ${target.letter}!`;
+            document.getElementById('game-instruction').textContent = `¿Qué vocal empieza "${target.word}"?`;
+            speak(prompt, true);
+
+            document.getElementById('game-stage').innerHTML = `
+                <div onclick="speak('${target.letter} de ${target.word}', false); playPopSound(3);"
+                    class="cursor-pointer animate-float bg-gradient-to-b from-amber-100 to-yellow-50 border-8 border-amber-300 rounded-[2.5rem] px-10 py-5 flex flex-col items-center shadow-xl">
+                    <span class="text-7xl md:text-9xl mb-2 drop-shadow-md">${target.emoji}</span>
+                    <span class="text-3xl md:text-4xl font-bold text-slate-800 tracking-wide">
+                        <span class="text-rose-500 underline decoration-4">${target.word[0]}</span>${target.word.slice(1)}
+                    </span>
+                </div>
+            `;
+
+            const btnStyles = {
+                'A': 'from-rose-400 to-red-500',
+                'E': 'from-sky-400 to-blue-600',
+                'I': 'from-emerald-400 to-teal-600',
+                'O': 'from-amber-400 to-orange-500',
+                'U': 'from-purple-400 to-indigo-600'
+            };
+
+            document.getElementById('game-options').innerHTML = choices.map(letter => `
+                <button onclick="checkVowelAnswer('${letter}', '${target.letter}', '${target.word}', this)"
+                    class="toy-btn bg-gradient-to-b ${btnStyles[letter]} text-white rounded-3xl w-24 h-24 md:w-32 md:h-32 text-5xl md:text-6xl font-bold flex items-center justify-center">
+                    ${letter}
+                </button>
+            `).join('');
+        }
+
+        function checkVowelAnswer(selected, correct, word, btnEl) {
+            if (state.roundLocked) return;
+            if (selected === correct) {
+                celebrateWin(`¡Sí! ¡${correct} de ${word}! ¡Muy bien!`);
+            } else {
+                playBoingSound();
+                btnEl.classList.add('animate-wiggle');
+                setTimeout(() => btnEl.classList.remove('animate-wiggle'), 500);
+                speak(`Esa es la ${selected}. ¡Busca la ${correct} de ${word}!`, false);
+            }
+        }
+
+        /* ==========================================================================
+           10. MINI-JUEGO 6: TAMAÑOS Y CANTIDADES
+           ========================================================================== */
+        const SIZE_ITEMS = [
+            { emoji: '🐘', name: 'elefante', fem: false },
+            { emoji: '🦕', name: 'dinosaurio', fem: false },
+            { emoji: '🍉', name: 'sandía', fem: true },
+            { emoji: '🚗', name: 'carrito', fem: false },
+            { emoji: '🧸', name: 'osito', fem: false },
+            { emoji: '🎂', name: 'pastel', fem: false }
+        ];
+
+        function setupSizesRound() {
+            const mode = Math.random() > 0.35 ? 'size' : 'quantity';
+            const stage = document.getElementById('game-stage');
+            document.getElementById('game-options').innerHTML = `
+                <button onclick="repeatInstruction()"
+                    class="toy-btn bg-pink-500 text-white rounded-full px-8 py-3.5 text-xl md:text-2xl font-bold flex items-center gap-2">
+                    <span>🔊</span><span>Repetir pregunta</span>
+                </button>
+            `;
+
+            if (mode === 'size') {
+                const item = SIZE_ITEMS[Math.floor(Math.random() * SIZE_ITEMS.length)];
+                const askBig = Math.random() > 0.5;
+                const adj = askBig ? 'más grande' : (item.fem ? 'más pequeña' : 'más pequeño');
+                const prompt = `¡Toca ${item.fem ? 'la' : 'el'} ${item.name} ${adj}!`;
+
+                document.getElementById('game-instruction').textContent = prompt;
+                speak(prompt, true);
+
+                const leftIsBig = Math.random() > 0.5;
+                stage.innerHTML = `
+                    <div class="flex items-center justify-center gap-6 md:gap-14 w-full h-full">
+                        ${[leftIsBig, !leftIsBig].map(isBig => {
+                            const isCorrect = (askBig && isBig) || (!askBig && !isBig);
+                            return `
+                                <button onclick="checkSizeAnswer(${isCorrect}, ${isBig}, this)"
+                                    class="toy-btn bg-white rounded-[2.5rem] p-6 md:p-10 flex items-center justify-center w-40 h-44 sm:w-52 sm:h-56 md:w-64 md:h-64">
+                                    <span class="${isBig ? 'text-8xl sm:text-9xl md:text-[10rem]' : 'text-4xl sm:text-5xl md:text-6xl'} leading-none drop-shadow">
+                                        ${item.emoji}
+                                    </span>
+                                </button>
+                            `;
+                        }).join('')}
+                    </div>
+                `;
+            } else {
+                const prompt = '¿Dónde hay MÁS dulces?';
+                document.getElementById('game-instruction').textContent = prompt;
+                speak(prompt, true);
+
+                const moreLeft = Math.random() > 0.5;
+                stage.innerHTML = `
+                    <div class="flex items-center justify-center gap-4 md:gap-10 w-full h-full">
+                        <button onclick="checkQuantityAnswer(${moreLeft}, this)"
+                            class="toy-btn bg-amber-100 border-amber-300 rounded-[2.5rem] p-4 md:p-6 grid grid-cols-3 gap-2 place-items-center w-44 h-48 md:w-64 md:h-64">
+                            ${Array.from({ length: moreLeft ? 6 : 2 }).map(() => `<span class="text-4xl md:text-5xl">🍬</span>`).join('')}
+                        </button>
+                        <button onclick="checkQuantityAnswer(${!moreLeft}, this)"
+                            class="toy-btn bg-sky-100 border-sky-300 rounded-[2.5rem] p-4 md:p-6 grid grid-cols-3 gap-2 place-items-center w-44 h-48 md:w-64 md:h-64">
+                            ${Array.from({ length: moreLeft ? 2 : 6 }).map(() => `<span class="text-4xl md:text-5xl">🍬</span>`).join('')}
+                        </button>
+                    </div>
+                `;
+            }
+        }
+
+        function checkSizeAnswer(isCorrect, clickedBig, btnEl) {
+            if (state.roundLocked) return;
+            if (isCorrect) {
+                btnEl.classList.add('animate-celebrate');
+                celebrateWin(`¡Muy bien! Ese es el ${clickedBig ? 'más grande' : 'más pequeño'}.`);
+            } else {
+                playBoingSound();
+                btnEl.classList.add('animate-wiggle');
+                setTimeout(() => btnEl.classList.remove('animate-wiggle'), 500);
+                speak(`Ese es el ${clickedBig ? 'grande' : 'pequeño'}. ¡Intenta con el otro!`, false);
+            }
+        }
+
+        function checkQuantityAnswer(isCorrect, btnEl) {
+            if (state.roundLocked) return;
+            if (isCorrect) {
+                btnEl.classList.add('animate-celebrate');
+                celebrateWin('¡Excelente! ¡Ahí hay muchos más dulces!');
+            } else {
+                playBoingSound();
+                btnEl.classList.add('animate-wiggle');
+                setTimeout(() => btnEl.classList.remove('animate-wiggle'), 500);
+                speak('¡Aquí hay poquitos! Toca donde hay muchos.', false);
+            }
+        }
+
+        /* ==========================================================================
+           11. MINI-JUEGO 7: ROMPECABEZAS DE MITADES
+           ========================================================================== */
+        const PUZZLE_ITEMS = [
+            {
+                id: 'rocket',
+                name: 'el cohete espacial',
+                fullSvg: `<svg viewBox="0 0 120 120" class="w-32 h-32 md:w-40 md:h-40"><path d="M60 10 C85 35 88 70 80 95 L40 95 C32 70 35 35 60 10 Z" fill="#F43F5E"/><path d="M60 10 C72 22 77 35 79 45 L41 45 C43 35 48 22 60 10 Z" fill="#FACC15"/><polygon points="40,75 20,100 42,95" fill="#3B82F6"/><polygon points="80,75 100,100 78,95" fill="#3B82F6"/><circle cx="60" cy="65" r="14" fill="#E0F2FE" stroke="#0284C7" stroke-width="4"/><polygon points="48,95 60,115 72,95" fill="#FB923C"/></svg>`
+            },
+            {
+                id: 'cake',
+                name: 'el pastel de cumpleaños',
+                fullSvg: `<svg viewBox="0 0 120 120" class="w-32 h-32 md:w-40 md:h-40"><rect x="20" y="55" width="80" height="45" rx="10" fill="#F472B6"/><path d="M20 65 Q35 80 50 65 Q60 80 70 65 Q85 80 100 65 L100 55 L20 55 Z" fill="#FEF08A"/><rect x="55" y="28" width="10" height="27" rx="3" fill="#38BDF8"/><path d="M60 12 C67 20 67 27 60 29 C53 27 53 20 60 12 Z" fill="#F97316"/><circle cx="38" cy="85" r="5" fill="#EF4444"/><circle cx="60" cy="85" r="5" fill="#22C55E"/><circle cx="82" cy="85" r="5" fill="#3B82F6"/></svg>`
+            },
+            {
+                id: 'car',
+                name: 'el carrito veloz',
+                fullSvg: `<svg viewBox="0 0 120 120" class="w-32 h-32 md:w-40 md:h-40"><path d="M25 60 L38 35 L82 35 L95 60 Z" fill="#60A5FA"/><rect x="12" y="58" width="96" height="30" rx="12" fill="#EF4444"/><rect x="42" y="40" width="36" height="18" rx="4" fill="#E0F2FE"/><circle cx="34" cy="90" r="14" fill="#1E293B"/><circle cx="34" cy="90" r="6" fill="#CBD5E1"/><circle cx="86" cy="90" r="14" fill="#1E293B"/><circle cx="86" cy="90" r="6" fill="#CBD5E1"/></svg>`
+            },
+            {
+                id: 'sun',
+                name: 'el sol sonriente',
+                fullSvg: `<svg viewBox="0 0 120 120" class="w-32 h-32 md:w-40 md:h-40"><circle cx="60" cy="60" r="36" fill="#FACC15" stroke="#F59E0B" stroke-width="5"/><circle cx="48" cy="54" r="5" fill="#1E293B"/><circle cx="72" cy="54" r="5" fill="#1E293B"/><path d="M46 68 Q60 82 74 68" stroke="#1E293B" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="60" cy="12" r="6" fill="#F59E0B"/><circle cx="60" cy="108" r="6" fill="#F59E0B"/><circle cx="12" cy="60" r="6" fill="#F59E0B"/><circle cx="108" cy="60" r="6" fill="#F59E0B"/></svg>`
+            }
+        ];
+
+        function renderHalfSvg(svgString, side) {
+            return `
+                <div class="relative w-16 h-32 md:w-20 md:h-40 overflow-hidden shrink-0">
+                    <div class="absolute top-0 ${side === 'left' ? 'left-0' : 'right-0'} w-32 h-32 md:w-40 md:h-40">
+                        ${svgString}
+                    </div>
+                </div>
+            `;
+        }
+
+        function setupPuzzlesRound() {
+            const shuffled = [...PUZZLE_ITEMS].sort(() => Math.random() - 0.5);
+            const target = shuffled[0];
+            const options = shuffled.slice(0, 3).sort(() => Math.random() - 0.5);
+
+            const prompt = `¡Completa ${target.name}! Busca la mitad que falta.`;
+            document.getElementById('game-instruction').textContent = `¡Completa ${target.name}!`;
+            speak(prompt, true);
+
+            document.getElementById('game-stage').innerHTML = `
+                <div class="bg-white border-8 border-cyan-300 rounded-[2.5rem] p-6 md:p-8 flex items-center justify-center shadow-xl">
+                    <div class="border-r-4 border-dashed border-cyan-400">
+                        ${renderHalfSvg(target.fullSvg, 'left')}
+                    </div>
+                    <div id="puzzle-slot" class="w-16 h-32 md:w-20 md:h-40 bg-cyan-50/90 rounded-r-2xl flex items-center justify-center text-4xl font-bold text-cyan-400">
+                        ?
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('game-options').innerHTML = options.map(opt => `
+                <button onclick="checkPuzzleAnswer('${opt.id}', '${target.id}', this)"
+                    class="toy-btn bg-white rounded-3xl px-4 py-2 flex items-center justify-center">
+                    ${renderHalfSvg(opt.fullSvg, 'right')}
+                </button>
+            `).join('');
+        }
+
+        function checkPuzzleAnswer(selectedId, targetId, btnEl) {
+            if (state.roundLocked) return;
+            const target = PUZZLE_ITEMS.find(p => p.id === targetId);
+            if (selectedId === targetId) {
+                const slot = document.getElementById('puzzle-slot');
+                if (slot) slot.innerHTML = `<div class="animate-snap">${renderHalfSvg(target.fullSvg, 'right')}</div>`;
+                celebrateWin(`¡Armaste ${target.name}! ¡Quedó perfecto!`);
+            } else {
+                playBoingSound();
+                btnEl.classList.add('animate-wiggle');
+                setTimeout(() => btnEl.classList.remove('animate-wiggle'), 500);
+                speak('Esa pieza no encaja. ¡Mira los colores y prueba otra!', false);
+            }
+        }
+
+        /* ==========================================================================
+           12. MINI-JUEGO 8: PIANO MUSICAL DE COLORES
+           ========================================================================== */
+        const PIANO_NOTES = [
+            { note: 'Do', freq: 261.63, color: 'from-rose-400 to-red-500', height: 'h-48 md:h-60' },
+            { note: 'Re', freq: 293.66, color: 'from-orange-400 to-amber-500', height: 'h-44 md:h-56' },
+            { note: 'Mi', freq: 329.63, color: 'from-yellow-300 to-amber-400', height: 'h-40 md:h-52' },
+            { note: 'Fa', freq: 349.23, color: 'from-emerald-400 to-green-500', height: 'h-36 md:h-48' },
+            { note: 'Sol', freq: 392.00, color: 'from-cyan-400 to-sky-500', height: 'h-32 md:h-44' },
+            { note: 'La', freq: 440.00, color: 'from-indigo-400 to-blue-600', height: 'h-28 md:h-40' },
+            { note: 'Si', freq: 493.88, color: 'from-purple-400 to-fuchsia-600', height: 'h-24 md:h-36' }
+        ];
+
+        const pianoState = { mode: 'free', sequence: [], userStep: 0, isPlayingDemo: false };
+
+        function setupPianoRound() {
+            pianoState.mode = 'free';
+            pianoState.sequence = [];
+            pianoState.userStep = 0;
+            pianoState.isPlayingDemo = false;
+
+            const prompt = '¡Toca el xilófono de colores o juega a seguir a Pandi!';
+            document.getElementById('game-instruction').textContent = '🎹 ¡Toca las teclas musicales!';
+            speak(prompt, true);
+
+            document.getElementById('game-stage').innerHTML = `
+                <div class="bg-amber-800/20 border-4 border-amber-500/40 rounded-[2.5rem] px-3 py-3 flex items-end justify-center gap-1.5 sm:gap-3 md:gap-4 w-full max-w-3xl h-full">
+                    ${PIANO_NOTES.map((n, idx) => `
+                        <button id="piano-key-${idx}" onclick="pressPianoKey(${idx}, event)"
+                            class="toy-btn flex-1 ${n.height} bg-gradient-to-b ${n.color} rounded-3xl flex flex-col items-center justify-end pb-4 text-white font-bold">
+                            <span class="w-4 h-4 bg-white/70 rounded-full mb-auto mt-3 shadow-inner"></span>
+                            <span class="text-lg sm:text-xl md:text-2xl drop-shadow">${n.note}</span>
+                            <span class="w-4 h-4 bg-white/70 rounded-full mt-2 shadow-inner"></span>
+                        </button>
+                    `).join('')}
+                </div>
+            `;
+
+            document.getElementById('game-options').innerHTML = `
+                <button onclick="startSimonPiano()"
+                    class="toy-btn bg-gradient-to-r from-amber-400 to-orange-500 text-white rounded-full px-6 py-3.5 md:px-10 md:py-4 text-xl md:text-2xl font-bold flex items-center gap-3">
+                    <span>🐼</span><span>Jugar: Sigue a Pandi ⭐</span>
+                </button>
+            `;
+        }
+
+        function highlightPianoKey(idx) {
+            const keyEl = document.getElementById(`piano-key-${idx}`);
+            const noteData = PIANO_NOTES[idx];
+            if (!keyEl || !noteData) return;
+
+            playTone(noteData.freq, 'triangle', 0.48, 0, 0.35);
+            playTone(noteData.freq * 2, 'sine', 0.25, 0, 0.14);
+            keyEl.classList.add('piano-key-active');
+            setTimeout(() => keyEl.classList.remove('piano-key-active'), 350);
+        }
+
+        function startSimonPiano() {
+            if (pianoState.isPlayingDemo || state.roundLocked) return;
+            pianoState.mode = 'simon';
+            pianoState.userStep = 0;
+            pianoState.isPlayingDemo = true;
+
+            const seqLength = state.stars >= 5 ? 3 : 2;
+            pianoState.sequence = Array.from({ length: seqLength }, () => Math.floor(Math.random() * PIANO_NOTES.length));
+
+            document.getElementById('game-instruction').textContent = '👀 ¡Mira y escucha a Pandi!';
+            speak('¡Mira y escucha las teclas que toca Pandi!', true);
+
+            pianoState.sequence.forEach((keyIdx, step) => {
+                setTimeout(() => {
+                    highlightPianoKey(keyIdx);
+                    if (step === pianoState.sequence.length - 1) {
+                        setTimeout(() => {
+                            pianoState.isPlayingDemo = false;
+                            document.getElementById('game-instruction').textContent = '👉 ¡Ahora repítelo tú!';
+                            speak('¡Ahora repítelo tú!', false);
+                        }, 550);
+                    }
+                }, 900 + step * 750);
+            });
+        }
+
+        function pressPianoKey(idx, ev) {
+            if (pianoState.isPlayingDemo || state.roundLocked) return;
+            highlightPianoKey(idx);
+            if (ev) spawnVisualParticles(ev.clientX || window.innerWidth / 2, ev.clientY || window.innerHeight / 2, ['🎵', '🎶']);
+
+            if (pianoState.mode === 'free') {
+                speak(PIANO_NOTES[idx].note, false);
+                return;
+            }
+
+            if (idx === pianoState.sequence[pianoState.userStep]) {
+                pianoState.userStep += 1;
+                if (pianoState.userStep >= pianoState.sequence.length) {
+                    pianoState.mode = 'free';
+                    celebrateWin('¡Bravo! ¡Tocaste la melodía igual que Pandi!');
+                }
+            } else {
+                playBoingSound();
+                pianoState.userStep = 0;
+                speak('¡Ups! Mira otra vez cómo lo hace Pandi.', false);
+                setTimeout(() => {
+                    if (state.currentGame === 'piano' && !state.roundLocked) startSimonPiano();
+                }, 1200);
+            }
+        }
+
+        /* ==========================================================================
+           13. MINI-JUEGO 9: CAMIONES DE RESCATE
+           ========================================================================== */
+        const RESCUE_TRUCKS = [
+            {
+                id: 'fire', name: 'el camión de bomberos rojo', colorPrompt: 'el camión ROJO',
+                missionPrompt: '¡Hay un incendio! Toca el camión de bomberos rojo.',
+                svg: `<svg viewBox="0 0 140 100" class="w-32 h-24 md:w-40 md:h-28 drop-shadow"><rect x="12" y="34" width="82" height="44" rx="10" fill="#EF4444"/><path d="M 94 42 L 122 42 L 128 60 L 128 78 L 94 78 Z" fill="#DC2626"/><rect x="98" y="47" width="22" height="15" rx="3" fill="#E0F2FE"/><rect x="20" y="24" width="66" height="8" rx="3" fill="#FACC15"/><rect class="animate-siren" x="102" y="31" width="12" height="10" rx="3" fill="#38BDF8"/><circle cx="36" cy="80" r="13" fill="#1E293B"/><circle cx="36" cy="80" r="5" fill="#CBD5E1"/><circle cx="106" cy="80" r="13" fill="#1E293B"/><circle cx="106" cy="80" r="5" fill="#CBD5E1"/></svg>`
+            },
+            {
+                id: 'digger', name: 'la excavadora amarilla', colorPrompt: 'el camión AMARILLO',
+                missionPrompt: '¡Vamos a excavar tierra! Toca la excavadora amarilla.',
+                svg: `<svg viewBox="0 0 140 100" class="w-32 h-24 md:w-40 md:h-28 drop-shadow"><rect x="44" y="42" width="66" height="32" rx="10" fill="#FACC15"/><rect x="64" y="24" width="36" height="22" rx="6" fill="#EAB308"/><rect x="70" y="28" width="24" height="14" rx="3" fill="#E0F2FE"/><path d="M 48 52 L 22 30 L 10 54" stroke="#D97706" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M 4 50 L 22 50 L 18 68 L 4 64 Z" fill="#64748B"/><rect x="38" y="72" width="78" height="16" rx="8" fill="#1E293B"/><circle cx="52" cy="80" r="5" fill="#94A3B8"/><circle cx="77" cy="80" r="5" fill="#94A3B8"/><circle cx="102" cy="80" r="5" fill="#94A3B8"/></svg>`
+            },
+            {
+                id: 'recycle', name: 'el camión verde de reciclaje', colorPrompt: 'el camión VERDE',
+                missionPrompt: '¡Mantengamos limpia la ciudad! Toca el camión verde.',
+                svg: `<svg viewBox="0 0 140 100" class="w-32 h-24 md:w-40 md:h-28 drop-shadow"><rect x="14" y="30" width="76" height="48" rx="10" fill="#22C55E"/><path d="M 90 44 L 118 44 L 126 62 L 126 78 L 90 78 Z" fill="#16A34A"/><rect x="96" y="48" width="20" height="14" rx="3" fill="#E0F2FE"/><circle cx="52" cy="54" r="13" fill="#FFFFFF" opacity="0.85"/><text x="52" y="60" text-anchor="middle" font-size="18" fill="#15803D" font-weight="bold">♻</text><circle cx="36" cy="80" r="13" fill="#1E293B"/><circle cx="36" cy="80" r="5" fill="#CBD5E1"/><circle cx="106" cy="80" r="13" fill="#1E293B"/><circle cx="106" cy="80" r="5" fill="#CBD5E1"/></svg>`
+            },
+            {
+                id: 'police', name: 'la patrulla azul de policía', colorPrompt: 'el carro AZUL',
+                missionPrompt: '¡A ayudar a los amigos! Toca la patrulla azul.',
+                svg: `<svg viewBox="0 0 140 100" class="w-32 h-24 md:w-40 md:h-28 drop-shadow"><path d="M 32 52 L 46 32 L 94 32 L 108 52 Z" fill="#3B82F6"/><rect x="14" y="50" width="112" height="28" rx="12" fill="#2563EB"/><rect x="52" y="36" width="36" height="14" rx="3" fill="#E0F2FE"/><rect class="animate-siren" x="62" y="23" width="16" height="9" rx="3" fill="#EF4444"/><polygon points="70,56 73,63 80,63 74,67 76,74 70,70 64,74 66,67 60,63 67,63" fill="#FACC15"/><circle cx="38" cy="80" r="13" fill="#1E293B"/><circle cx="38" cy="80" r="5" fill="#CBD5E1"/><circle cx="102" cy="80" r="13" fill="#1E293B"/><circle cx="102" cy="80" r="5" fill="#CBD5E1"/></svg>`
+            }
+        ];
+
+        function setupTrucksRound() {
+            const shuffled = [...RESCUE_TRUCKS].sort(() => Math.random() - 0.5).slice(0, 3);
+            const target = shuffled[Math.floor(Math.random() * shuffled.length)];
+            const prompt = Math.random() > 0.45 ? target.missionPrompt : `¡Toca ${target.colorPrompt}!`;
+
+            document.getElementById('game-instruction').textContent = prompt;
+            speak(prompt, true);
+
+            document.getElementById('game-stage').innerHTML = `
+                <div class="flex flex-wrap items-center justify-center gap-4 md:gap-8 w-full h-full p-2">
+                    ${shuffled.map(truck => `
+                        <button onclick="checkTruckAnswer('${truck.id}', '${target.id}', this)"
+                            class="toy-btn bg-white rounded-[2.2rem] p-4 md:p-6 flex flex-col items-center justify-center">
+                            ${truck.svg}
+                        </button>
+                    `).join('')}
+                </div>
+            `;
+
+            document.getElementById('game-options').innerHTML = `
+                <button onclick="repeatInstruction()"
+                    class="toy-btn bg-red-500 text-white rounded-full px-8 py-3.5 text-xl md:text-2xl font-bold flex items-center gap-2">
+                    <span>🚨</span><span>Escuchar misión</span>
+                </button>
+            `;
+        }
+
+        function checkTruckAnswer(selectedId, targetId, btnEl) {
+            if (state.roundLocked) return;
+            const truck = RESCUE_TRUCKS.find(t => t.id === selectedId);
+            if (selectedId === targetId) {
+                playRealisticFX('siren');
+                btnEl.classList.add('animate-drive-away');
+                celebrateWin(`¡Wii-uuu! ¡Sí, es ${truck.name}! ¡Al rescate!`);
+            } else {
+                playBoingSound();
+                btnEl.classList.add('animate-wiggle');
+                setTimeout(() => btnEl.classList.remove('animate-wiggle'), 500);
+                speak(`Ese es ${truck.name}. ¡Busca el correcto!`, false);
+            }
+        }
+
+        /* ==========================================================================
+           14. MINI-JUEGO 10: DIENTES LIMPIOS
+           ========================================================================== */
+        const teethState = { dirtyCount: 0 };
+
+        function setupTeethRound() {
+            teethState.dirtyCount = 6;
+            const prompt = '¡Toca los dientes sucios para cepillarlos y dejarlos brillando!';
+            document.getElementById('game-instruction').textContent = '🪥 ¡Cepilla los dientes del monstruito!';
+            speak(prompt, true);
+
+            const germs = ['🍪', '🍬', '🍫', '🦠', '🍭', '🍰'];
+            document.getElementById('game-stage').innerHTML = `
+                <div class="relative flex flex-col items-center justify-center w-full max-w-lg">
+                    <div class="bg-gradient-to-b from-rose-500 to-red-600 border-8 border-rose-300 rounded-[3rem] px-6 py-4 md:px-10 md:py-5 flex flex-col items-center shadow-2xl w-full">
+                        <div class="flex items-center justify-between w-48 mb-2">
+                            <div class="w-10 h-10 bg-white rounded-full flex items-center justify-center shadow"><div class="w-5 h-5 bg-slate-900 rounded-full"></div></div>
+                            <span class="text-3xl animate-wiggle">🪥</span>
+                            <div class="w-10 h-10 bg-white rounded-full flex items-center justify-center shadow"><div class="w-5 h-5 bg-slate-900 rounded-full"></div></div>
+                        </div>
+                        <div class="bg-rose-950 border-4 border-pink-300 rounded-[2rem] p-4 w-full flex flex-col gap-3 shadow-inner">
+                            <div class="grid grid-cols-3 gap-3">
+                                ${[0, 1, 2].map(i => `
+                                    <button id="tooth-${i}" onclick="brushTooth(${i}, event)"
+                                        class="toy-btn bg-amber-200 border-amber-300 rounded-b-2xl rounded-t-lg h-16 md:h-20 flex items-center justify-center text-3xl md:text-4xl transition-all">
+                                        <span>${germs[i]}</span>
+                                    </button>
+                                `).join('')}
+                            </div>
+                            <div class="h-4 bg-pink-500 rounded-full mx-8 opacity-85"></div>
+                            <div class="grid grid-cols-3 gap-3">
+                                ${[3, 4, 5].map(i => `
+                                    <button id="tooth-${i}" onclick="brushTooth(${i}, event)"
+                                        class="toy-btn bg-amber-200 border-amber-300 rounded-t-2xl rounded-b-lg h-16 md:h-20 flex items-center justify-center text-3xl md:text-4xl transition-all">
+                                        <span>${germs[i]}</span>
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('game-options').innerHTML = `
+                <div class="bg-white/90 px-6 py-3 rounded-full shadow text-xl md:text-2xl font-bold text-teal-700 flex items-center gap-3">
+                    <span>🫧</span><span id="teeth-progress">Faltan 6 dientes por limpiar</span>
+                </div>
+            `;
+        }
+
+        function brushTooth(idx, ev) {
+            if (state.roundLocked) return;
+            const tooth = document.getElementById(`tooth-${idx}`);
+            if (!tooth || tooth.dataset.clean === 'true') {
+                playPopSound(6);
+                return;
+            }
+            tooth.dataset.clean = 'true';
+            teethState.dirtyCount -= 1;
+
+            tooth.classList.remove('bg-amber-200', 'border-amber-300');
+            tooth.classList.add('bg-white', 'border-sky-200', 'animate-celebrate');
+            tooth.innerHTML = `<span class="text-3xl md:text-4xl">✨</span>`;
+
+            playRealisticFX('bubble');
+            spawnVisualParticles(ev.clientX || window.innerWidth / 2, ev.clientY || window.innerHeight / 2, ['🫧', '✨']);
+
+            const progEl = document.getElementById('teeth-progress');
+            if (teethState.dirtyCount > 0) {
+                if (progEl) progEl.textContent = `Faltan ${teethState.dirtyCount} dientes por limpiar`;
+            } else {
+                if (progEl) progEl.textContent = '¡Todos los dientes están limpios! ✨';
+                celebrateWin('¡Qué sonrisa tan brillante! ¡Cepillaste todos los dientes!');
+            }
+        }
+
+        /* ==========================================================================
+           15. MINI-JUEGO 11: ESTACIÓN DE PINTURA
+           ========================================================================== */
+        const PAINT_PALETTE = [
+            { name: 'Rojo', hex: '#EF4444' },
+            { name: 'Amarillo', hex: '#FACC15' },
+            { name: 'Azul', hex: '#3B82F6' },
+            { name: 'Verde', hex: '#22C55E' },
+            { name: 'Morado', hex: '#A855F7' },
+            { name: 'Rosa', hex: '#EC4899' }
+        ];
+        const paintState = { selectedColor: '#EF4444', partsPainted: new Set(), totalParts: 4, drawingIdx: 0 };
+
+        function setupPaintRound() {
+            paintState.selectedColor = PAINT_PALETTE[0].hex;
+            paintState.partsPainted = new Set();
+            paintState.drawingIdx = (paintState.drawingIdx + 1) % 3;
+
+            const drawings = [
+                {
+                    title: 'el Cohete Espacial',
+                    svg: `<svg viewBox="0 0 160 160" class="w-48 h-48 md:w-56 md:h-56 drop-shadow-md">
+                        <path id="paint-part-0" onclick="paintZone(0, event)" d="M80 12 C112 42 115 90 105 125 L55 125 C45 90 48 42 80 12 Z" fill="#F1F5F9" stroke="#334155" stroke-width="5" class="cursor-pointer transition-colors"/>
+                        <polygon id="paint-part-1" onclick="paintZone(1, event)" points="55,95 25,132 57,125" fill="#F1F5F9" stroke="#334155" stroke-width="5" class="cursor-pointer transition-colors"/>
+                        <polygon id="paint-part-2" onclick="paintZone(2, event)" points="105,95 135,132 103,125" fill="#F1F5F9" stroke="#334155" stroke-width="5" class="cursor-pointer transition-colors"/>
+                        <circle id="paint-part-3" onclick="paintZone(3, event)" cx="80" cy="78" r="20" fill="#F1F5F9" stroke="#334155" stroke-width="5" class="cursor-pointer transition-colors"/>
+                    </svg>`
+                },
+                {
+                    title: 'la Mariposa Feliz',
+                    svg: `<svg viewBox="0 0 160 160" class="w-48 h-48 md:w-56 md:h-56 drop-shadow-md">
+                        <ellipse id="paint-part-0" onclick="paintZone(0, event)" cx="48" cy="60" rx="34" ry="26" fill="#F1F5F9" stroke="#334155" stroke-width="5" class="cursor-pointer transition-colors"/>
+                        <ellipse id="paint-part-1" onclick="paintZone(1, event)" cx="112" cy="60" rx="34" ry="26" fill="#F1F5F9" stroke="#334155" stroke-width="5" class="cursor-pointer transition-colors"/>
+                        <ellipse id="paint-part-2" onclick="paintZone(2, event)" cx="52" cy="108" rx="26" ry="22" fill="#F1F5F9" stroke="#334155" stroke-width="5" class="cursor-pointer transition-colors"/>
+                        <ellipse id="paint-part-3" onclick="paintZone(3, event)" cx="108" cy="108" rx="26" ry="22" fill="#F1F5F9" stroke="#334155" stroke-width="5" class="cursor-pointer transition-colors"/>
+                        <rect x="73" y="42" width="14" height="82" rx="7" fill="#334155"/>
+                    </svg>`
+                },
+                {
+                    title: 'el Pastel de Fiesta',
+                    svg: `<svg viewBox="0 0 160 160" class="w-48 h-48 md:w-56 md:h-56 drop-shadow-md">
+                        <rect id="paint-part-0" onclick="paintZone(0, event)" x="24" y="88" width="112" height="46" rx="12" fill="#F1F5F9" stroke="#334155" stroke-width="5" class="cursor-pointer transition-colors"/>
+                        <rect id="paint-part-1" onclick="paintZone(1, event)" x="38" y="52" width="84" height="36" rx="10" fill="#F1F5F9" stroke="#334155" stroke-width="5" class="cursor-pointer transition-colors"/>
+                        <rect id="paint-part-2" onclick="paintZone(2, event)" x="73" y="24" width="14" height="28" rx="4" fill="#F1F5F9" stroke="#334155" stroke-width="4" class="cursor-pointer transition-colors"/>
+                        <circle id="paint-part-3" onclick="paintZone(3, event)" cx="80" cy="14" r="9" fill="#F1F5F9" stroke="#334155" stroke-width="4" class="cursor-pointer transition-colors"/>
+                    </svg>`
+                }
+            ];
+
+            const current = drawings[paintState.drawingIdx];
+            const prompt = `¡Elige un color y toca ${current.title} para pintarlo!`;
+            document.getElementById('game-instruction').textContent = `🎨 ¡Pinta ${current.title}!`;
+            speak(prompt, true);
+
+            document.getElementById('game-stage').innerHTML = `
+                <div class="bg-white border-8 border-purple-200 rounded-[2.5rem] p-4 md:p-6 flex items-center justify-center shadow-lg">
+                    ${current.svg}
+                </div>
+            `;
+
+            document.getElementById('game-options').innerHTML = `
+                <div class="flex flex-wrap items-center justify-center gap-2.5 md:gap-4">
+                    ${PAINT_PALETTE.map((c, idx) => `
+                        <button id="swatch-${idx}" onclick="selectPaintColor('${c.hex}', '${c.name}', ${idx})"
+                            style="background-color: ${c.hex};"
+                            class="toy-btn w-14 h-14 md:w-16 md:h-16 rounded-full ${idx === 0 ? 'ring-4 ring-slate-900 scale-110' : ''}">
+                        </button>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function selectPaintColor(hex, name, idx) {
+            paintState.selectedColor = hex;
+            playPopSound(idx);
+            speak(name, false);
+            PAINT_PALETTE.forEach((_, i) => {
+                const el = document.getElementById(`swatch-${i}`);
+                if (el) {
+                    if (i === idx) el.classList.add('ring-4', 'ring-slate-900', 'scale-110');
+                    else el.classList.remove('ring-4', 'ring-slate-900', 'scale-110');
+                }
+            });
+        }
+
+        function paintZone(partIdx, ev) {
+            if (state.roundLocked) return;
+            const zone = document.getElementById(`paint-part-${partIdx}`);
+            if (!zone) return;
+            zone.setAttribute('fill', paintState.selectedColor);
+            paintState.partsPainted.add(partIdx);
+            playPopSound(partIdx + 2);
+            if (ev) spawnVisualParticles(ev.clientX || window.innerWidth / 2, ev.clientY || window.innerHeight / 2, ['🎨', '✨']);
+
+            if (paintState.partsPainted.size >= paintState.totalParts) {
+                celebrateWin('¡Qué dibujo tan colorido y hermoso! ¡Eres un artista!');
+            }
+        }
+
+        /* ==========================================================================
+           16. MINI-JUEGO 12: PAREJAS DE MEMORIA (CARTAS 3D)
+           ========================================================================== */
+        const MEMORY_POOL = [
+            { id: 'panda', emoji: '🐼', name: 'Pandi' },
+            { id: 'monkey', emoji: '🐵', name: 'el Monito' },
+            { id: 'elephant', emoji: '🐘', name: 'la Elefanta' },
+            { id: 'star', emoji: '⭐', name: 'la Estrella' },
+            { id: 'dino', emoji: '🦖', name: 'el Dinosaurio' },
+            { id: 'rocket', emoji: '🚀', name: 'el Cohete' }
+        ];
+        const memoryState = { cards: [], flipped: [], matchedPairs: 0, busy: false };
+
+        function setupMemoryRound() {
+            const chosen = [...MEMORY_POOL].sort(() => Math.random() - 0.5).slice(0, 3);
+            const deck = [...chosen, ...chosen].map((item, idx) => ({ ...item, uid: idx, matched: false })).sort(() => Math.random() - 0.5);
+
+            memoryState.cards = deck;
+            memoryState.flipped = [];
+            memoryState.matchedPairs = 0;
+            memoryState.busy = false;
+
+            const prompt = '¡Encuentra las parejas iguales tocando las cartas!';
+            document.getElementById('game-instruction').textContent = '🧠 ¡Encuentra las 3 parejas iguales!';
+            speak(prompt, true);
+
+            document.getElementById('game-stage').innerHTML = `
+                <div class="grid grid-cols-3 gap-3 md:gap-6 w-full max-w-xl h-full place-items-center p-2">
+                    ${deck.map((card, idx) => `
+                        <button id="mem-card-${idx}" onclick="flipMemoryCard(${idx})"
+                            class="toy-btn w-full h-full max-h-40 bg-gradient-to-br from-emerald-400 to-teal-600 text-white rounded-[2rem] flex items-center justify-center text-5xl md:text-7xl font-bold">
+                            <span>❓</span>
+                        </button>
+                    `).join('')}
+                </div>
+            `;
+
+            document.getElementById('game-options').innerHTML = `
+                <div class="bg-white/90 px-6 py-3 rounded-full shadow text-xl md:text-2xl font-bold text-emerald-700">
+                    Parejas encontradas: <span id="mem-score">0</span> / 3
+                </div>
+            `;
+        }
+
+        function flipMemoryCard(idx) {
+            if (state.roundLocked || memoryState.busy) return;
+            const card = memoryState.cards[idx];
+            if (!card || card.matched || memoryState.flipped.includes(idx)) return;
+
+            const btn = document.getElementById(`mem-card-${idx}`);
+            btn.classList.remove('from-emerald-400', 'to-teal-600', 'text-white');
+            btn.classList.add('bg-white', 'border-emerald-400', 'animate-flip');
+            btn.innerHTML = `<span>${card.emoji}</span>`;
+
+            playPopSound(idx);
+            speak(card.name, false);
+            memoryState.flipped.push(idx);
+
+            if (memoryState.flipped.length === 2) {
+                memoryState.busy = true;
+                const [firstIdx, secondIdx] = memoryState.flipped;
+                if (memoryState.cards[firstIdx].id === memoryState.cards[secondIdx].id) {
+                    memoryState.cards[firstIdx].matched = true;
+                    memoryState.cards[secondIdx].matched = true;
+                    memoryState.matchedPairs += 1;
+                    memoryState.flipped = [];
+                    memoryState.busy = false;
+
+                    document.getElementById(`mem-card-${firstIdx}`).classList.add('animate-celebrate');
+                    document.getElementById(`mem-card-${secondIdx}`).classList.add('animate-celebrate');
+                    document.getElementById('mem-score').textContent = memoryState.matchedPairs;
+
+                    if (memoryState.matchedPairs === 3) {
+                        celebrateWin('¡Encontraste todas las parejas! ¡Qué buena memoria!');
+                    } else {
+                        playSuccessSound();
+                    }
+                } else {
+                    setTimeout(() => {
+                        [firstIdx, secondIdx].forEach(i => {
+                            const el = document.getElementById(`mem-card-${i}`);
+                            if (el) {
+                                el.classList.remove('bg-white', 'border-emerald-400', 'animate-flip');
+                                el.classList.add('from-emerald-400', 'to-teal-600', 'text-white');
+                                el.innerHTML = `<span>❓</span>`;
+                            }
+                        });
+                        memoryState.flipped = [];
+                        memoryState.busy = false;
+                    }, 950);
+                }
+            }
+        }
+
+        /* ==========================================================================
+           17. MINI-JUEGO 13: TALLER DE LLANTAS
+           ========================================================================== */
+        const WHEEL_SHAPES = [
+            {
+                id: 'circle', name: 'círculo', prompt: '¡Ponle la llanta con forma de CÍRCULO para que ruede!',
+                outlineSvg: `<circle cx="155" cy="92" r="24" fill="#FEF9C3" stroke="#EF4444" stroke-width="4" stroke-dasharray="6,4"/>`,
+                installedSvg: `<g class="animate-spin-wheel" style="transform-origin: 155px 92px;"><circle cx="155" cy="92" r="24" fill="#1E293B"/><circle cx="155" cy="92" r="11" fill="#FACC15"/><line x1="155" y1="81" x2="155" y2="103" stroke="#1E293B" stroke-width="3"/></g>`,
+                btnSvg: `<svg viewBox="0 0 100 100" class="w-20 h-20 md:w-24 md:h-24"><circle cx="50" cy="50" r="40" fill="#1E293B" stroke="#FACC15" stroke-width="6"/><circle cx="50" cy="50" r="16" fill="#FACC15"/></svg>`
+            },
+            {
+                id: 'triangle', name: 'triángulo', prompt: '¡Encaja la pieza con forma de TRIÁNGULO en el coche!',
+                outlineSvg: `<polygon points="155,66 180,112 130,112" fill="#FEF9C3" stroke="#EF4444" stroke-width="4" stroke-dasharray="6,4"/>`,
+                installedSvg: `<polygon points="155,66 180,112 130,112" fill="#1E293B" stroke="#38BDF8" stroke-width="4"/>`,
+                btnSvg: `<svg viewBox="0 0 100 100" class="w-20 h-20 md:w-24 md:h-24"><polygon points="50,12 90,85 10,85" fill="#1E293B" stroke="#38BDF8" stroke-width="6" stroke-linejoin="round"/><polygon points="50,38 66,68 34,68" fill="#38BDF8"/></svg>`
+            },
+            {
+                id: 'square', name: 'cuadrado', prompt: '¡Encaja la pieza con forma de CUADRADO en el coche!',
+                outlineSvg: `<rect x="132" y="69" width="46" height="46" rx="6" fill="#FEF9C3" stroke="#EF4444" stroke-width="4" stroke-dasharray="6,4"/>`,
+                installedSvg: `<rect x="132" y="69" width="46" height="46" rx="6" fill="#1E293B" stroke="#22C55E" stroke-width="4"/>`,
+                btnSvg: `<svg viewBox="0 0 100 100" class="w-20 h-20 md:w-24 md:h-24"><rect x="14" y="14" width="72" height="72" rx="10" fill="#1E293B" stroke="#22C55E" stroke-width="6"/><rect x="34" y="34" width="32" height="32" rx="4" fill="#22C55E"/></svg>`
+            },
+            {
+                id: 'star', name: 'estrella', prompt: '¡Encaja la pieza con forma de ESTRELLA en el coche!',
+                outlineSvg: `<polygon points="155,64 162,82 181,84 166,96 171,115 155,105 139,115 144,96 129,84 148,82" fill="#FEF9C3" stroke="#EF4444" stroke-width="3" stroke-dasharray="5,3"/>`,
+                installedSvg: `<polygon points="155,64 162,82 181,84 166,96 171,115 155,105 139,115 144,96 129,84 148,82" fill="#1E293B" stroke="#F472B6" stroke-width="3"/>`,
+                btnSvg: `<svg viewBox="0 0 100 100" class="w-20 h-20 md:w-24 md:h-24"><polygon points="50,8 62,36 92,40 70,60 76,90 50,74 24,90 30,60 8,40 38,36" fill="#1E293B" stroke="#F472B6" stroke-width="5" stroke-linejoin="round"/></svg>`
+            }
+        ];
+
+        function setupWheelsRound() {
+            const shuffled = [...WHEEL_SHAPES].sort(() => Math.random() - 0.5);
+            const target = shuffled[0];
+            const options = shuffled.slice(0, 3).sort(() => Math.random() - 0.5);
+
+            document.getElementById('game-instruction').textContent = target.prompt;
+            speak(target.prompt, true);
+
+            document.getElementById('game-stage').innerHTML = `
+                <div id="race-car-wrapper" class="bg-sky-100/90 border-4 border-sky-300 rounded-[2.5rem] px-6 py-4 flex flex-col items-center justify-center shadow-lg w-full max-w-lg">
+                    <svg viewBox="0 0 220 130" class="w-64 h-40 md:w-80 md:h-48 drop-shadow-md">
+                        <rect x="10" y="114" width="200" height="8" rx="4" fill="#94A3B8"/>
+                        <path d="M 35 68 L 62 36 L 132 36 L 164 62 L 202 72 Q 212 76 208 92 L 24 92 Q 18 76 35 68 Z" fill="#FACC15" stroke="#EAB308" stroke-width="3"/>
+                        <path d="M 68 42 L 126 42 L 148 62 L 58 62 Z" fill="#38BDF8"/>
+                        <circle cx="105" cy="76" r="12" fill="#FFFFFF"/>
+                        <text x="105" y="81" text-anchor="middle" font-size="15" font-weight="bold" fill="#EF4444">1</text>
+                        <circle cx="62" cy="92" r="24" fill="#1E293B"/><circle cx="62" cy="92" r="11" fill="#FACC15"/>
+                        <g id="wheel-slot">${target.outlineSvg}</g>
+                    </svg>
+                </div>
+            `;
+
+            document.getElementById('game-options').innerHTML = options.map(opt => `
+                <button onclick="checkWheelAnswer('${opt.id}', '${target.id}', this)"
+                    class="toy-btn bg-white rounded-3xl p-3 md:p-4 flex flex-col items-center justify-center">
+                    ${opt.btnSvg}
+                </button>
+            `).join('');
+        }
+
+        function checkWheelAnswer(selectedId, targetId, btnEl) {
+            if (state.roundLocked) return;
+            const chosen = WHEEL_SHAPES.find(w => w.id === selectedId);
+            if (selectedId === targetId) {
+                const slot = document.getElementById('wheel-slot');
+                if (slot) slot.innerHTML = chosen.installedSvg;
+                const carWrap = document.getElementById('race-car-wrapper');
+                if (carWrap) carWrap.classList.add('animate-drive-away');
+                playRealisticFX('horn');
+                celebrateWin(`¡Bip-bip! ¡Encajaste el ${chosen.name}! ¡El coche está listo!`);
+            } else {
+                playBoingSound();
+                btnEl.classList.add('animate-wiggle');
+                setTimeout(() => btnEl.classList.remove('animate-wiggle'), 500);
+                speak(`Esa pieza tiene forma de ${chosen.name}. ¡Busca la que encaja en el coche!`, false);
+            }
+        }
+
+        /* ==========================================================================
+           18. MINI-JUEGO 14: HUEVOS DE DINO
+           ========================================================================== */
+        const DINO_EGGS = [
+            { id: 'red', colorName: 'ROJO', shell: '#EF4444', spots: '#FECACA', dinoEmoji: '🦖', dinoName: 'T-Rex rojo' },
+            { id: 'blue', colorName: 'AZUL', shell: '#3B82F6', spots: '#BFDBFE', dinoEmoji: '🦕', dinoName: 'Diplodocus azul' },
+            { id: 'yellow', colorName: 'AMARILLO', shell: '#FACC15', spots: '#FEF08A', dinoEmoji: '🦖', dinoName: 'Dino amarillo' },
+            { id: 'green', colorName: 'VERDE', shell: '#22C55E', spots: '#BBF7D0', dinoEmoji: '🦕', dinoName: 'Dino verde' },
+            { id: 'purple', colorName: 'MORADO', shell: '#A855F7', spots: '#E9D5FF', dinoEmoji: '🦖', dinoName: 'Dino morado' }
+        ];
+        const dinoEggState = { targetId: null, taps: 0 };
+
+        function setupDinoEggsRound() {
+            const shuffled = [...DINO_EGGS].sort(() => Math.random() - 0.5).slice(0, 4);
+            const target = shuffled[Math.floor(Math.random() * shuffled.length)];
+            dinoEggState.targetId = target.id;
+            dinoEggState.taps = 0;
+
+            const prompt = `¡Toca 3 veces el huevo de dinosaurio ${target.colorName} para que nazca!`;
+            document.getElementById('game-instruction').textContent = `🥚 ¡Toca 3 veces el huevo ${target.colorName}!`;
+            speak(prompt, true);
+
+            document.getElementById('game-stage').innerHTML = `
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 md:gap-6 w-full max-w-3xl place-items-center p-2">
+                    ${shuffled.map(egg => `
+                        <button id="egg-btn-${egg.id}" onclick="tapDinoEgg('${egg.id}', this)"
+                            class="toy-btn bg-amber-50 border-amber-200 rounded-[2.2rem] p-3 md:p-4 flex flex-col items-center justify-center w-36 h-44 md:w-44 md:h-52">
+                            <div id="egg-visual-${egg.id}">${renderDinoEggSvg(egg, 0)}</div>
+                        </button>
+                    `).join('')}
+                </div>
+            `;
+
+            document.getElementById('game-options').innerHTML = `
+                <div class="bg-white/90 px-6 py-3 rounded-full shadow text-xl md:text-2xl font-bold text-green-700 flex items-center gap-2">
+                    <span>🥚</span><span id="egg-tap-counter">Toques: 0 / 3</span>
+                </div>
+            `;
+        }
+
+        function renderDinoEggSvg(egg, cracks) {
+            let crackPath = '';
+            if (cracks >= 1) crackPath += `<polyline points="42,45 50,55 44,64" fill="none" stroke="#1E293B" stroke-width="3.5" stroke-linecap="round"/>`;
+            if (cracks >= 2) crackPath += `<polyline points="50,55 60,50 66,62 56,70" fill="none" stroke="#1E293B" stroke-width="4" stroke-linecap="round"/>`;
+            return `
+                <svg viewBox="0 0 100 120" class="w-24 h-28 md:w-28 md:h-32 drop-shadow">
+                    <path d="M 50 10 C 78 10 88 55 88 82 C 88 104 72 114 50 114 C 28 114 12 104 12 82 C 12 55 22 10 50 10 Z" fill="${egg.shell}"/>
+                    <circle cx="34" cy="48" r="8" fill="${egg.spots}"/><circle cx="68" cy="68" r="10" fill="${egg.spots}"/><circle cx="38" cy="86" r="9" fill="${egg.spots}"/><circle cx="62" cy="36" r="6" fill="${egg.spots}"/>
+                    ${crackPath}
+                </svg>
+            `;
+        }
+
+        function tapDinoEgg(eggId, btnEl) {
+            if (state.roundLocked) return;
+            const egg = DINO_EGGS.find(e => e.id === eggId);
+            if (eggId !== dinoEggState.targetId) {
+                playBoingSound();
+                btnEl.classList.add('animate-wiggle');
+                setTimeout(() => btnEl.classList.remove('animate-wiggle'), 500);
+                speak(`Ese huevo es ${egg.colorName}. ¡Busca el huevo ${DINO_EGGS.find(e => e.id === dinoEggState.targetId).colorName}!`, false);
+                return;
+            }
+
+            dinoEggState.taps += 1;
+            btnEl.classList.remove('animate-wiggle');
+            void btnEl.offsetWidth;
+            btnEl.classList.add('animate-wiggle');
+
+            const counterEl = document.getElementById('egg-tap-counter');
+            if (counterEl) counterEl.textContent = `Toques: ${dinoEggState.taps} / 3`;
+
+            if (dinoEggState.taps < 3) {
+                playTone(220 + dinoEggState.taps * 90, 'square', 0.1, 0, 0.25);
+                const visual = document.getElementById(`egg-visual-${eggId}`);
+                if (visual) visual.innerHTML = renderDinoEggSvg(egg, dinoEggState.taps);
+                speak(`${dinoEggState.taps}! ¡Sigue tocando!`, false);
+            } else {
+                playRealisticFX('roar');
+                const visual = document.getElementById(`egg-visual-${eggId}`);
+                if (visual) visual.innerHTML = `<div class="text-6xl md:text-7xl animate-celebrate">${egg.dinoEmoji}</div>`;
+                celebrateWin(`¡Crac! ¡Nació el bebé ${egg.dinoName}! ¡Roar!`);
+            }
+        }
+
+        /* ==========================================================================
+           19. MINI-JUEGO 15: ¡A COMPARTIR!
+           ========================================================================== */
+        const SHARING_FOODS = [
+            { emoji: '🍰', name: 'rebanadas de pastel', singular: 'una rebanada de pastel' },
+            { emoji: '🍕', name: 'rebanadas de pizza', singular: 'una rebanada de pizza' },
+            { emoji: '🍪', name: 'galletas', singular: 'una galleta' },
+            { emoji: '🍓', name: 'fresas', singular: 'una fresa' }
+        ];
+        const sharingState = { targetPerFriend: 1, counts: [0, 0, 0], food: null };
+
+        function setupSharingRound() {
+            const food = SHARING_FOODS[Math.floor(Math.random() * SHARING_FOODS.length)];
+            const targetPerFriend = state.stars >= 8 ? 2 : 1;
+            sharingState.food = food;
+            sharingState.targetPerFriend = targetPerFriend;
+            sharingState.counts = [0, 0, 0];
+
+            const friends = [
+                { name: 'Pandi', emoji: '🐼', bg: 'bg-sky-100 border-sky-300' },
+                { name: 'el Monito', emoji: '🐵', bg: 'bg-amber-100 border-amber-300' },
+                { name: 'la Elefanta', emoji: '🐘', bg: 'bg-purple-100 border-purple-300' }
+            ];
+
+            const prompt = targetPerFriend === 1
+                ? `¡Vamos a compartir! Dale ${food.singular} a cada amigo tocándolos.`
+                : `¡A compartir por igual! Dale 2 ${food.name} a cada amigo.`;
+
+            document.getElementById('game-instruction').textContent = `💖 Dale ${targetPerFriend} ${food.emoji} a cada amigo`;
+            speak(prompt, true);
+
+            document.getElementById('game-stage').innerHTML = `
+                <div class="flex flex-col items-center justify-between w-full h-full py-1">
+                    <div class="bg-white border-4 border-rose-300 rounded-full px-6 py-2 shadow flex items-center gap-2">
+                        <span class="text-lg md:text-xl font-bold text-rose-600">Picnic:</span>
+                        <span id="picnic-pool" class="text-3xl md:text-4xl tracking-widest">${food.emoji.repeat(targetPerFriend * 3)}</span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-3 md:gap-6 w-full max-w-2xl mt-2">
+                        ${friends.map((f, idx) => `
+                            <button id="friend-card-${idx}" onclick="giveFoodToFriend(${idx}, '${f.name}', this)"
+                                class="toy-btn ${f.bg} rounded-[2rem] p-3 md:p-5 flex flex-col items-center justify-between min-h-[150px] md:min-h-[185px]">
+                                <span class="text-5xl md:text-7xl drop-shadow">${f.emoji}</span>
+                                <span class="text-sm md:text-lg font-bold text-slate-700">${f.name}</span>
+                                <div id="friend-plate-${idx}" class="w-full h-10 md:h-12 bg-white/90 rounded-2xl border-2 border-dashed border-slate-300 flex items-center justify-center text-2xl md:text-3xl"></div>
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('game-options').innerHTML = `
+                <div class="bg-white/90 px-6 py-3 rounded-full shadow text-lg md:text-2xl font-bold text-pink-600">
+                    ¡Todos deben tener la misma cantidad!
+                </div>
+            `;
+        }
+
+        function giveFoodToFriend(idx, friendName, btnEl) {
+            if (state.roundLocked) return;
+            if (sharingState.counts[idx] >= sharingState.targetPerFriend) {
+                playBoingSound();
+                btnEl.classList.add('animate-wiggle');
+                setTimeout(() => btnEl.classList.remove('animate-wiggle'), 500);
+                speak(`${friendName} ya tiene su parte. ¡Comparte con los demás amigos!`, false);
+                return;
+            }
+
+            sharingState.counts[idx] += 1;
+            playRealisticFX('crunch');
+
+            const plate = document.getElementById(`friend-plate-${idx}`);
+            if (plate) {
+                plate.textContent = sharingState.food.emoji.repeat(sharingState.counts[idx]);
+                plate.classList.remove('border-dashed');
+                plate.classList.add('border-solid', 'border-pink-400');
+            }
+
+            const totalGiven = sharingState.counts.reduce((a, b) => a + b, 0);
+            const totalNeeded = sharingState.targetPerFriend * 3;
+            const pool = document.getElementById('picnic-pool');
+            if (pool) {
+                const remaining = totalNeeded - totalGiven;
+                pool.textContent = remaining > 0 ? sharingState.food.emoji.repeat(remaining) : '✨';
+            }
+
+            if (totalGiven === totalNeeded) {
+                [0, 1, 2].forEach(i => document.getElementById(`friend-card-${i}`)?.classList.add('animate-celebrate'));
+                celebrateWin('¡Compartir es querer! Todos tienen lo mismo y están felices.');
+            } else {
+                speak(`¡Qué rico para ${friendName}!`, false);
+            }
+        }
+
+        /* ==========================================================================
+           20. MINI-JUEGO 16: OBRA DE PANDI
+           ========================================================================== */
+        const CONSTRUCTION_TASKS = [
+            { id: 'wrench', toolName: 'la llave inglesa', toolEmoji: '🔧', prompt: '¡Hay que apretar una tuerca floja! Toca la LLAVE INGLESA.', sceneEmoji: '🔩', sceneTitle: 'Apretar la tuerca del tobogán', doneEmoji: '🛝', doneText: '¡Tobogán reparado!' },
+            { id: 'hammer', toolName: 'el martillo', toolEmoji: '🔨', prompt: '¡Vamos a clavar la madera de la casita! Toca el MARTILLO.', sceneEmoji: '🪵', sceneTitle: 'Clavar la madera de la casita', doneEmoji: '🏡', doneText: '¡Casita construida!' },
+            { id: 'shovel', toolName: 'la pala', toolEmoji: '🪏', prompt: '¡Vamos a cavar tierra para plantar un árbol! Toca la PALA.', sceneEmoji: '🌱', sceneTitle: 'Plantar un arbolito en el parque', doneEmoji: '🌳', doneText: '¡Arbolito plantado!' },
+            { id: 'brush', toolName: 'la brocha', toolEmoji: '🖌️', prompt: '¡Vamos a pintar la cerca del parque! Toca la BROCHA.', sceneEmoji: '🚧', sceneTitle: 'Pintar la cerca del parque', doneEmoji: '🎪', doneText: '¡Parque colorido!' }
+        ];
+
+        function setupBuilderRound() {
+            const shuffled = [...CONSTRUCTION_TASKS].sort(() => Math.random() - 0.5);
+            const target = shuffled[0];
+            const options = shuffled.slice(0, 3).sort(() => Math.random() - 0.5);
+
+            document.getElementById('game-instruction').textContent = target.prompt;
+            speak(target.prompt, true);
+
+            document.getElementById('game-stage').innerHTML = `
+                <div id="builder-scene" class="bg-amber-100/95 border-8 border-amber-400 rounded-[2.5rem] px-8 py-5 flex flex-col items-center justify-center shadow-xl max-w-md w-full">
+                    <div class="flex items-center gap-3 mb-2">
+                        <span class="text-4xl">👷🐼</span>
+                        <span class="bg-amber-400 text-amber-950 font-bold px-4 py-1 rounded-full text-sm md:text-base">Obra de Pandi</span>
+                    </div>
+                    <div id="builder-target-icon" class="text-7xl md:text-8xl my-2 animate-float drop-shadow">${target.sceneEmoji}</div>
+                    <p id="builder-scene-label" class="text-lg md:text-xl font-bold text-amber-900 text-center">${target.sceneTitle}</p>
+                </div>
+            `;
+
+            document.getElementById('game-options').innerHTML = options.map(opt => `
+                <button onclick="checkBuilderAnswer('${opt.id}', '${target.id}', this)"
+                    class="toy-btn bg-white rounded-3xl w-24 h-24 md:w-32 md:h-32 flex flex-col items-center justify-center p-2">
+                    <span class="text-5xl md:text-6xl drop-shadow">${opt.toolEmoji}</span>
+                </button>
+            `).join('');
+        }
+
+        function checkBuilderAnswer(selectedId, targetId, btnEl) {
+            if (state.roundLocked) return;
+            const chosen = CONSTRUCTION_TASKS.find(t => t.id === selectedId);
+            if (selectedId === targetId) {
+                playRealisticFX('hammer');
+                const iconEl = document.getElementById('builder-target-icon');
+                const labelEl = document.getElementById('builder-scene-label');
+                const sceneEl = document.getElementById('builder-scene');
+                if (iconEl) iconEl.textContent = chosen.doneEmoji;
+                if (labelEl) labelEl.textContent = chosen.doneText;
+                if (sceneEl) sceneEl.classList.add('animate-celebrate');
+                celebrateWin(`¡Genial! Usaste ${chosen.toolName}. ¡${chosen.doneText}!`);
+            } else {
+                playBoingSound();
+                btnEl.classList.add('animate-wiggle');
+                setTimeout(() => btnEl.classList.remove('animate-wiggle'), 500);
+                speak(`Esa herramienta es ${chosen.toolName}. ¡Busca la que necesita Pandi!`, false);
+            }
+        }
+
+        /* ==========================================================================
+           21. MINI-JUEGO 17: MANITAS LIMPIAS
+           ========================================================================== */
+        const washHandsState = { phase: 'soap', germsLeft: 4 };
+
+        function setupWashHandsRound() {
+            washHandsState.phase = 'soap';
+            washHandsState.germsLeft = 4;
+
+            const snacks = ['🍎', '🍌', '🥪', '🍓'];
+            const snack = snacks[Math.floor(Math.random() * snacks.length)];
+
+            const prompt = '¡Antes de comer hay que lavar las manitas! Toca los gérmenes para ponerles jabón.';
+            document.getElementById('game-instruction').textContent = '🧼 ¡Pon jabón sobre los gérmenes!';
+            speak(prompt, true);
+
+            document.getElementById('game-stage').innerHTML = `
+                <div class="flex flex-col items-center justify-center w-full max-w-xl">
+                    <div class="bg-amber-100 border-2 border-amber-300 rounded-full px-5 py-1 mb-2 flex items-center gap-2 shadow-sm">
+                        <span class="text-sm md:text-base font-bold text-amber-900">Hora de comer:</span>
+                        <span class="text-2xl md:text-3xl">${snack}</span>
+                    </div>
+                    <div class="relative bg-sky-100/95 border-8 border-sky-300 rounded-[2.8rem] px-6 py-4 md:px-10 md:py-5 flex items-center justify-center gap-6 md:gap-10 shadow-xl w-full">
+                        <div class="relative w-32 h-36 md:w-40 md:h-44 flex items-center justify-center">
+                            <svg viewBox="0 0 120 130" class="w-full h-full drop-shadow">
+                                <rect x="30" y="55" width="60" height="62" rx="26" fill="#FDBA74"/>
+                                <rect x="32" y="18" width="12" height="45" rx="6" fill="#FDBA74"/>
+                                <rect x="47" y="10" width="12" height="50" rx="6" fill="#FDBA74"/>
+                                <rect x="62" y="14" width="12" height="46" rx="6" fill="#FDBA74"/>
+                                <rect x="77" y="24" width="11" height="40" rx="5.5" fill="#FDBA74"/>
+                                <rect x="14" y="62" width="24" height="12" rx="6" transform="rotate(-30 14 62)" fill="#FDBA74"/>
+                            </svg>
+                            <button id="germ-0" onclick="soapGerm(0, event)" class="toy-btn absolute top-14 left-6 bg-lime-400 border-lime-200 rounded-full w-12 h-12 md:w-14 md:h-14 text-2xl md:text-3xl flex items-center justify-center">🦠</button>
+                            <button id="germ-1" onclick="soapGerm(1, event)" class="toy-btn absolute bottom-4 right-5 bg-purple-400 border-purple-200 rounded-full w-12 h-12 md:w-14 md:h-14 text-2xl md:text-3xl flex items-center justify-center">👾</button>
+                        </div>
+                        <div class="relative w-32 h-36 md:w-40 md:h-44 flex items-center justify-center">
+                            <svg viewBox="0 0 120 130" class="w-full h-full drop-shadow">
+                                <rect x="30" y="55" width="60" height="62" rx="26" fill="#FDBA74"/>
+                                <rect x="32" y="24" width="11" height="40" rx="5.5" fill="#FDBA74"/>
+                                <rect x="46" y="14" width="12" height="46" rx="6" fill="#FDBA74"/>
+                                <rect x="61" y="10" width="12" height="50" rx="6" fill="#FDBA74"/>
+                                <rect x="76" y="18" width="12" height="45" rx="6" fill="#FDBA74"/>
+                                <rect x="84" y="50" width="24" height="12" rx="6" transform="rotate(30 84 50)" fill="#FDBA74"/>
+                            </svg>
+                            <button id="germ-2" onclick="soapGerm(2, event)" class="toy-btn absolute top-14 right-6 bg-emerald-400 border-emerald-200 rounded-full w-12 h-12 md:w-14 md:h-14 text-2xl md:text-3xl flex items-center justify-center">🦠</button>
+                            <button id="germ-3" onclick="soapGerm(3, event)" class="toy-btn absolute bottom-4 left-5 bg-amber-400 border-amber-200 rounded-full w-12 h-12 md:w-14 md:h-14 text-2xl md:text-3xl flex items-center justify-center">👾</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('game-options').innerHTML = `
+                <div class="bg-white/90 px-6 py-3 rounded-full shadow text-xl md:text-2xl font-bold text-sky-700 flex items-center gap-2">
+                    <span>🧼</span><span>Paso 1: Toca los 4 bichitos</span>
+                </div>
+            `;
+        }
+
+        function soapGerm(idx, ev) {
+            if (state.roundLocked || washHandsState.phase !== 'soap') return;
+            const germBtn = document.getElementById(`germ-${idx}`);
+            if (!germBtn || germBtn.dataset.soaped === 'true') return;
+
+            germBtn.dataset.soaped = 'true';
+            washHandsState.germsLeft -= 1;
+
+            germBtn.className = 'absolute ' + (idx === 0 ? 'top-14 left-6' : idx === 1 ? 'bottom-4 right-5' : idx === 2 ? 'top-14 right-6' : 'bottom-4 left-5') + ' bg-white border-4 border-sky-200 rounded-full w-14 h-14 md:w-16 md:h-16 text-3xl md:text-4xl flex items-center justify-center shadow animate-pulse-gentle';
+            germBtn.innerHTML = '🫧';
+
+            playRealisticFX('bubble');
+            spawnVisualParticles(ev.clientX || window.innerWidth / 2, ev.clientY || window.innerHeight / 2, ['🫧', '✨']);
+
+            if (washHandsState.germsLeft === 0) {
+                washHandsState.phase = 'water';
+                const prompt = '¡Ahora toca el grifo de agua para enjuagar la espuma!';
+                document.getElementById('game-instruction').textContent = '🚿 ¡Enjuaga con agua!';
+                speak(prompt, true);
+                document.getElementById('game-options').innerHTML = `
+                    <button onclick="rinseHandsWithWater()"
+                        class="toy-btn animate-pulse-gentle bg-gradient-to-r from-sky-400 to-blue-600 text-white rounded-full px-8 py-3.5 text-2xl md:text-3xl font-bold flex items-center gap-3">
+                        <span>🚿</span><span>¡Abrir el Agua!</span>
+                    </button>
+                `;
+            }
+        }
+
+        function rinseHandsWithWater() {
+            if (state.roundLocked || washHandsState.phase !== 'water') return;
+            washHandsState.phase = 'towel';
+            playRealisticFX('water');
+
+            [0, 1, 2, 3].forEach(i => {
+                const b = document.getElementById(`germ-${i}`);
+                if (b) {
+                    b.innerHTML = '💧';
+                    b.classList.remove('bg-white');
+                    b.classList.add('bg-sky-200');
+                }
+            });
+
+            const prompt = '¡Por último, toca la toalla para secar tus manitas!';
+            document.getElementById('game-instruction').textContent = '🧻 ¡Seca las manitas con la toalla!';
+            speak(prompt, true);
+            document.getElementById('game-options').innerHTML = `
+                <button onclick="dryHandsWithTowel()"
+                    class="toy-btn animate-pulse-gentle bg-gradient-to-r from-amber-400 to-orange-500 text-white rounded-full px-8 py-3.5 text-2xl md:text-3xl font-bold flex items-center gap-3">
+                    <span>🧻</span><span>¡Secar con Toalla!</span>
+                </button>
+            `;
+        }
+
+        function dryHandsWithTowel() {
+            if (state.roundLocked || washHandsState.phase !== 'towel') return;
+            [0, 1, 2, 3].forEach(i => {
+                const b = document.getElementById(`germ-${i}`);
+                if (b) {
+                    b.innerHTML = '✨';
+                    b.className = 'absolute ' + (i === 0 ? 'top-14 left-6' : i === 1 ? 'bottom-4 right-5' : i === 2 ? 'top-14 right-6' : 'bottom-4 left-5') + ' text-3xl md:text-4xl animate-celebrate';
+                }
+            });
+            celebrateWin('¡Manitas limpias y brillantes! ¡Ya puedes comer!');
+        }
+
+        /* ==========================================================================
+           22. MINI-JUEGO 18: ¿QUIÉN TOCA LA PUERTA?
+           ========================================================================== */
+        const DOOR_VISITORS = [
+            { id: 'pandi', isSafe: true, name: '¡Es nuestro amigo Pandi!', emoji: '🐼', ringColor: 'bg-sky-200 border-sky-400' },
+            { id: 'elephant', isSafe: true, name: '¡Es nuestra amiga la Elefanta!', emoji: '🐘', ringColor: 'bg-purple-200 border-purple-400' },
+            { id: 'grandma', isSafe: true, name: '¡Es la Abuelita con un pastel!', emoji: '👵', ringColor: 'bg-amber-200 border-amber-400' },
+            { id: 'stranger_wolf', isSafe: false, name: '¡Es un desconocido con gafas oscuras!', emoji: '🕶️', ringColor: 'bg-slate-300 border-slate-500' },
+            { id: 'stranger_monster', isSafe: false, name: '¡Es un extraño disfrazado!', emoji: '👺', ringColor: 'bg-rose-200 border-rose-500' }
+        ];
+
+        function setupDoorRound() {
+            const visitor = DOOR_VISITORS[Math.floor(Math.random() * DOOR_VISITORS.length)];
+            playTone(659.25, 'triangle', 0.25, 0, 0.3);
+            playTone(523.25, 'triangle', 0.4, 0.26, 0.3);
+
+            const prompt = `¡Din-don! Mira por la mirilla de la puerta. ${visitor.name} ¿Debemos abrir?`;
+            document.getElementById('game-instruction').textContent = `🔔 ${visitor.name}`;
+            speak(prompt, true);
+
+            document.getElementById('game-stage').innerHTML = `
+                <div id="house-door" class="bg-gradient-to-b from-amber-600 to-amber-800 border-8 border-amber-900 rounded-t-[3rem] rounded-b-2xl px-8 py-5 flex flex-col items-center justify-between shadow-2xl w-64 sm:w-72 h-full max-h-72 relative">
+                    <div class="w-32 h-32 sm:w-36 sm:h-36 rounded-full ${visitor.ringColor} border-8 shadow-inner flex flex-col items-center justify-center animate-pulse-gentle">
+                        <span class="text-6xl sm:text-7xl drop-shadow">${visitor.emoji}</span>
+                    </div>
+                    <div class="w-full flex items-center justify-end pr-2">
+                        <div class="w-7 h-7 rounded-full bg-yellow-400 border-2 border-yellow-600 shadow"></div>
+                    </div>
+                    <div class="bg-amber-950/80 text-amber-100 px-4 py-1 rounded-full text-sm md:text-base font-bold">Mirilla de Seguridad</div>
+                </div>
+            `;
+
+            document.getElementById('game-options').innerHTML = `
+                <button onclick="checkDoorDecision(true, ${visitor.isSafe}, this)"
+                    class="toy-btn bg-gradient-to-b from-emerald-400 to-green-600 text-white rounded-3xl px-5 py-3.5 md:px-8 md:py-4 text-xl md:text-2xl font-bold flex items-center gap-2">
+                    <span class="text-3xl">✅</span><span>¡Abrir a Amigo!</span>
+                </button>
+                <button onclick="checkDoorDecision(false, ${visitor.isSafe}, this)"
+                    class="toy-btn bg-gradient-to-b from-rose-500 to-red-600 text-white rounded-3xl px-5 py-3.5 md:px-8 md:py-4 text-xl md:text-2xl font-bold flex items-center gap-2">
+                    <span class="text-3xl">🛑</span><span>¡No Abrir!</span>
+                </button>
+            `;
+        }
+
+        function checkDoorDecision(opened, isSafe, btnEl) {
+            if (state.roundLocked) return;
+            if (opened === isSafe) {
+                document.getElementById('house-door')?.classList.add('animate-celebrate');
+                celebrateWin(isSafe ? '¡Muy bien! Sí podemos abrir a nuestros amigos y familia.' : '¡Excelente! Nunca abrimos la puerta a extraños. ¡Muy seguro!');
+            } else {
+                playBoingSound();
+                btnEl.classList.add('animate-wiggle');
+                setTimeout(() => btnEl.classList.remove('animate-wiggle'), 500);
+                speak(isSafe ? '¡Mira bien por la mirilla! Es alguien de nuestra familia o amigos.' : '¡Alto! No lo conocemos. Recuerda no abrir a extraños.', false);
+            }
+        }
+
+        /* ==========================================================================
+           23. MINI-JUEGO 19: AMBULANCIA AL RESCATE
+           ========================================================================== */
+        const AMBULANCE_CASES = [
+            { patientEmoji: '🐤', patientName: 'el pollito', symptomEmoji: '🤒', symptomText: 'tiene un poquito de fiebre', correctTool: 'thermometer', prompt: '¡Llegó la ambulancia! El pollito tiene fiebre. Toca el TERMÓMETRO.' },
+            { patientEmoji: '🐮', patientName: 'la vaquita', symptomEmoji: '🦵', symptomText: 'se raspó la patita', correctTool: 'bandage', prompt: '¡La vaquita necesita una curita! Toca la CURITA colorida.' },
+            { patientEmoji: '🐭', patientName: 'el ratoncito', symptomEmoji: '🤧', symptomText: 'tiene tos y estornudos', correctTool: 'syrup', prompt: '¡El ratoncito tiene tos! Toca el JARABE de fresa para curarlo.' },
+            { patientEmoji: '🐶', patientName: 'el perrito', symptomEmoji: '🤕', symptomText: 'se dio un golpecito en la frente', correctTool: 'bandage', prompt: '¡Ayudemos al perrito! Ponle una CURITA suave.' }
+        ];
+        const MEDICAL_TOOLS = [
+            { id: 'thermometer', emoji: '🌡️', label: 'Termómetro', bg: 'from-sky-400 to-blue-500' },
+            { id: 'bandage', emoji: '🩹', label: 'Curita', bg: 'from-amber-400 to-orange-500' },
+            { id: 'syrup', emoji: '🧴', label: 'Jarabe', bg: 'from-rose-400 to-pink-600' }
+        ];
+
+        function setupAmbulanceRound() {
+            const patient = AMBULANCE_CASES[Math.floor(Math.random() * AMBULANCE_CASES.length)];
+            playRealisticFX('siren');
+
+            document.getElementById('game-instruction').textContent = patient.prompt;
+            speak(patient.prompt, true);
+
+            document.getElementById('game-stage').innerHTML = `
+                <div class="bg-white border-8 border-rose-400 rounded-[2.5rem] px-8 py-4 flex flex-col items-center justify-center shadow-xl max-w-md w-full">
+                    <div class="flex items-center gap-2 bg-rose-100 text-rose-700 px-4 py-1 rounded-full font-bold text-sm md:text-base mb-2">
+                        <span class="animate-siren">🚨</span><span>Ambulancia de Pandi</span>
+                    </div>
+                    <div class="relative flex items-center justify-center my-1">
+                        <span id="patient-avatar" class="text-7xl md:text-8xl drop-shadow">${patient.patientEmoji}</span>
+                        <span id="patient-badge" class="absolute -top-2 -right-5 bg-amber-100 border-2 border-amber-400 rounded-full w-12 h-12 flex items-center justify-center text-2xl shadow">${patient.symptomEmoji}</span>
+                    </div>
+                    <p id="patient-status" class="text-lg md:text-xl font-bold text-slate-700 text-center mt-1">
+                        ${patient.patientName[0].toUpperCase() + patient.patientName.slice(1)} ${patient.symptomText}
+                    </p>
+                </div>
+            `;
+
+            document.getElementById('game-options').innerHTML = MEDICAL_TOOLS.map(tool => `
+                <button onclick="useMedicalTool('${tool.id}', '${patient.correctTool}', '${patient.patientName}', this)"
+                    class="toy-btn bg-gradient-to-b ${tool.bg} text-white rounded-3xl px-5 py-3 md:px-7 md:py-4 flex flex-col items-center justify-center">
+                    <span class="text-4xl md:text-5xl drop-shadow">${tool.emoji}</span>
+                    <span class="text-sm md:text-base font-bold mt-1">${tool.label}</span>
+                </button>
+            `).join('');
+        }
+
+        function useMedicalTool(selectedTool, correctTool, patientName, btnEl) {
+            if (state.roundLocked) return;
+            if (selectedTool === correctTool) {
+                document.getElementById('patient-avatar')?.classList.add('animate-celebrate');
+                const badge = document.getElementById('patient-badge');
+                const status = document.getElementById('patient-status');
+                if (badge) badge.textContent = '💖';
+                if (status) status.textContent = `¡${patientName[0].toUpperCase() + patientName.slice(1)} ya está sano y feliz!`;
+                celebrateWin(`¡Qué buen doctor eres! ${patientName} ya se siente súper bien.`);
+            } else {
+                playBoingSound();
+                btnEl.classList.add('animate-wiggle');
+                setTimeout(() => btnEl.classList.remove('animate-wiggle'), 500);
+                speak('¡Probemos con otra herramienta del botiquín!', false);
+            }
+        }
+
+        /* ==========================================================================
+           24. MINI-JUEGO 20: ARMA EL CAMIÓN
+           ========================================================================== */
+        const STREET_VEHICLES = [
+            { id: 'firetruck', name: 'el Camión de Bomberos', bodyColor: '#EF4444', accentColor: '#FACC15', sirenColor: '#38BDF8', parts: [{ id: 'wheels', label: 'Ruedas', emoji: '🛞' }, { id: 'cabin', label: 'Cabina', emoji: '🚪' }, { id: 'ladder', label: 'Escalera', emoji: '🪜' }] },
+            { id: 'ambulance_truck', name: 'la Ambulancia', bodyColor: '#F8FAFC', accentColor: '#EF4444', sirenColor: '#EF4444', parts: [{ id: 'wheels', label: 'Ruedas', emoji: '🛞' }, { id: 'cabin', label: 'Puerta', emoji: '🚪' }, { id: 'siren', label: 'Sirena', emoji: '🚨' }] },
+            { id: 'police_car', name: 'la Patrulla de Policía', bodyColor: '#2563EB', accentColor: '#FACC15', sirenColor: '#EF4444', parts: [{ id: 'wheels', label: 'Ruedas', emoji: '🛞' }, { id: 'cabin', label: 'Ventana', emoji: '🪟' }, { id: 'siren', label: 'Torreta', emoji: '🚨' }] }
+        ];
+        const assembleState = { vehicle: null, installed: new Set() };
+
+        function setupAssembleRound() {
+            const vehicle = STREET_VEHICLES[Math.floor(Math.random() * STREET_VEHICLES.length)];
+            assembleState.vehicle = vehicle;
+            assembleState.installed = new Set();
+
+            const prompt = `¡Armemos ${vehicle.name}! Toca las 3 piezas de abajo para colocarlas.`;
+            document.getElementById('game-instruction').textContent = `⚙️ ¡Arma ${vehicle.name}!`;
+            speak(prompt, true);
+
+            renderAssembleStage();
+
+            const shuffledParts = [...vehicle.parts].sort(() => Math.random() - 0.5);
+            document.getElementById('game-options').innerHTML = shuffledParts.map(part => `
+                <button onclick="installVehiclePart('${part.id}', '${part.label}', this)"
+                    class="toy-btn bg-white rounded-3xl px-5 py-3 md:px-8 md:py-4 flex flex-col items-center justify-center">
+                    <span class="text-4xl md:text-5xl drop-shadow">${part.emoji}</span>
+                    <span class="text-sm md:text-base font-bold text-slate-700 mt-1">${part.label}</span>
+                </button>
+            `).join('');
+        }
+
+        function renderAssembleStage() {
+            const v = assembleState.vehicle;
+            const hasWheels = assembleState.installed.has('wheels');
+            const hasCabin = assembleState.installed.has('cabin');
+            const hasTop = assembleState.installed.has('ladder') || assembleState.installed.has('siren');
+
+            document.getElementById('game-stage').innerHTML = `
+                <div id="assembled-vehicle-box" class="bg-sky-100/90 border-4 border-sky-300 rounded-[2.5rem] px-6 py-4 flex flex-col items-center justify-center shadow-lg w-full max-w-lg">
+                    <svg viewBox="0 0 220 130" class="w-64 h-40 md:w-80 md:h-48 drop-shadow">
+                        <rect x="24" y="42" width="115" height="54" rx="12" fill="${v.bodyColor}" stroke="#CBD5E1" stroke-width="3"/>
+                        <path d="M 139 52 L 182 52 L 194 74 L 194 96 L 139 96 Z" fill="${v.bodyColor}" stroke="#CBD5E1" stroke-width="3"/>
+                        ${hasTop
+                            ? `<rect x="34" y="28" width="94" height="12" rx="5" fill="${v.accentColor}"/><rect class="animate-siren" x="150" y="38" width="22" height="14" rx="5" fill="${v.sirenColor}"/>`
+                            : `<rect x="34" y="28" width="94" height="12" rx="5" fill="none" stroke="#94A3B8" stroke-width="3" stroke-dasharray="5,4"/>`
+                        }
+                        ${hasCabin
+                            ? `<rect x="148" y="58" width="34" height="20" rx="5" fill="#bae6fd"/><rect x="68" y="54" width="26" height="26" rx="6" fill="${v.accentColor}"/>`
+                            : `<rect x="148" y="58" width="34" height="20" rx="5" fill="#E2E8F0" stroke="#94A3B8" stroke-width="3" stroke-dasharray="5,4"/>`
+                        }
+                        ${hasWheels
+                            ? `<g class="animate-spin-wheel" style="transform-origin: 58px 98px;"><circle cx="58" cy="98" r="18" fill="#1E293B"/><circle cx="58" cy="98" r="8" fill="#CBD5E1"/></g>
+                               <g class="animate-spin-wheel" style="transform-origin: 164px 98px;"><circle cx="164" cy="98" r="18" fill="#1E293B"/><circle cx="164" cy="98" r="8" fill="#CBD5E1"/></g>`
+                            : `<circle cx="58" cy="98" r="18" fill="none" stroke="#94A3B8" stroke-width="3" stroke-dasharray="5,4"/>
+                               <circle cx="164" cy="98" r="18" fill="none" stroke="#94A3B8" stroke-width="3" stroke-dasharray="5,4"/>`
+                        }
+                    </svg>
+                    <span class="text-base md:text-lg font-bold text-sky-900">Piezas armadas: ${assembleState.installed.size} / 3</span>
+                </div>
+            `;
+        }
+
+        function installVehiclePart(partId, partLabel, btnEl) {
+            if (state.roundLocked || assembleState.installed.has(partId)) return;
+            assembleState.installed.add(partId);
+            playRealisticFX('hammer');
+            btnEl.disabled = true;
+            btnEl.classList.add('opacity-40', 'scale-90');
+            renderAssembleStage();
+
+            if (assembleState.installed.size === 3) {
+                playRealisticFX('siren');
+                document.getElementById('assembled-vehicle-box')?.classList.add('animate-drive-away');
+                celebrateWin(`¡Listo! ¡Armaste ${assembleState.vehicle.name}! ¡Brum, brum!`);
+            } else {
+                speak(`¡Muy bien! Pusiste ${partLabel.toLowerCase()}.`, false);
+            }
+        }
+
+        /* ==========================================================================
+           25. MINI-JUEGO 21: BAÑO DE DINOS (DUCHA DE BURBUJAS Y CONTEO DEL 1 AL 3)
+           ========================================================================== */
+        const dinoBathState = { cleaned: 0 };
+
+        function setupDinoBathRound() {
+            dinoBathState.cleaned = 0;
+            const dinos = [
+                { emoji: '🦕', name: 'el Diplodocus azul', bg: 'from-sky-300 to-blue-400' },
+                { emoji: '🦖', name: 'el T-Rex verde', bg: 'from-emerald-300 to-green-500' },
+                { emoji: '🐉', name: 'el Dino naranja', bg: 'from-amber-300 to-orange-400' }
+            ];
+
+            const prompt = '¡Los dinosaurios jugaron en el lodo! Tócalos para bañarlos con agua y burbujas.';
+            document.getElementById('game-instruction').textContent = '🚿 ¡Baña a los 3 dinosaurios llenos de lodo!';
+            speak(prompt, true);
+
+            document.getElementById('game-stage').innerHTML = `
+                <div class="bg-cyan-100/95 border-8 border-cyan-300 rounded-[2.5rem] p-4 md:p-6 w-full max-w-3xl h-full flex flex-col justify-between shadow-xl">
+                    <!-- Regaderas superiores -->
+                    <div class="flex justify-around text-3xl md:text-4xl">
+                        <span>🚿💧</span><span>🚿💧</span><span>🚿💧</span>
+                    </div>
+                    <!-- 3 dinosaurios con manchas de lodo -->
+                    <div class="grid grid-cols-3 gap-3 md:gap-6 my-auto">
+                        ${dinos.map((d, idx) => `
+                            <button id="muddy-dino-${idx}" onclick="washDino(${idx}, '${d.name}', event)"
+                                class="toy-btn relative bg-gradient-to-b ${d.bg} rounded-[2rem] p-3 md:p-5 flex flex-col items-center justify-center min-h-[145px] md:min-h-[175px]">
+                                <span class="text-6xl md:text-7xl drop-shadow">${d.emoji}</span>
+                                <div id="mud-overlay-${idx}" class="absolute inset-0 bg-amber-900/55 rounded-[1.8rem] flex flex-col items-center justify-center">
+                                    <span class="text-4xl md:text-5xl">💩</span>
+                                    <span class="text-xs md:text-sm font-bold text-amber-100 bg-amber-950/70 px-2.5 py-0.5 rounded-full mt-1">¡Con lodo!</span>
+                                </div>
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('game-options').innerHTML = `
+                <div class="bg-white/90 px-6 py-3 rounded-full shadow text-xl md:text-2xl font-bold text-cyan-700">
+                    Dinos bañados: <span id="bath-count">0</span> / 3
+                </div>
+            `;
+        }
+
+        function washDino(idx, name, ev) {
+            if (state.roundLocked) return;
+            const mud = document.getElementById(`mud-overlay-${idx}`);
+            if (!mud || mud.dataset.clean === 'true') {
+                playRealisticFX('bubble');
+                return;
+            }
+            mud.dataset.clean = 'true';
+            dinoBathState.cleaned += 1;
+
+            mud.className = 'absolute inset-0 flex items-start justify-end p-2 pointer-events-none';
+            mud.innerHTML = `<span class="text-3xl animate-celebrate">✨</span>`;
+            document.getElementById(`muddy-dino-${idx}`)?.classList.add('animate-celebrate');
+
+            playRealisticFX('water');
+            spawnVisualParticles(ev.clientX || window.innerWidth / 2, ev.clientY || window.innerHeight / 2, ['💧', '🫧', '✨']);
+
+            document.getElementById('bath-count').textContent = dinoBathState.cleaned;
+            speak(`${NUMBER_WORDS[dinoBathState.cleaned]}! ¡Qué limpio quedó ${name}!`, false);
+
+            if (dinoBathState.cleaned === 3) {
+                celebrateWin('¡Todos los dinosaurios están limpios y oliendo a jabón!');
+            }
+        }
+
+        /* ==========================================================================
+           26. MINI-JUEGO 22: MUSEO DE HUESOS (ARMAR ESQUELETO Y COBRAR VIDA)
+           ========================================================================== */
+        const dinoBonesState = { placed: new Set() };
+
+        function setupDinoBonesRound() {
+            dinoBonesState.placed = new Set();
+            const prompt = '¡Armemos el esqueleto del dinosaurio en el museo! Toca los 3 huesos de abajo.';
+            document.getElementById('game-instruction').textContent = '🦴 ¡Coloca los 3 huesos del dinosaurio!';
+            speak(prompt, true);
+
+            renderDinoBonesStage();
+
+            const bones = [
+                { id: 'skull', label: 'Cráneo', emoji: '💀' },
+                { id: 'ribs', label: 'Costillas', emoji: '🦴' },
+                { id: 'tail', label: 'Cola', emoji: '🦖' }
+            ].sort(() => Math.random() - 0.5);
+
+            document.getElementById('game-options').innerHTML = bones.map(b => `
+                <button onclick="placeDinoBone('${b.id}', '${b.label}', this)"
+                    class="toy-btn bg-white rounded-3xl px-5 py-3 md:px-8 md:py-4 flex flex-col items-center justify-center">
+                    <span class="text-4xl md:text-5xl drop-shadow">${b.emoji}</span>
+                    <span class="text-sm md:text-base font-bold text-stone-700 mt-1">${b.label}</span>
+                </button>
+            `).join('');
+        }
+
+        function renderDinoBonesStage() {
+            const hasSkull = dinoBonesState.placed.has('skull');
+            const hasRibs = dinoBonesState.placed.has('ribs');
+            const hasTail = dinoBonesState.placed.has('tail');
+            const allDone = dinoBonesState.placed.size === 3;
+
+            document.getElementById('game-stage').innerHTML = `
+                <div id="museum-pedestal" class="bg-amber-50 border-8 border-amber-300 rounded-[2.5rem] px-6 py-4 flex flex-col items-center justify-center shadow-xl w-full max-w-lg">
+                    <span class="bg-amber-200 text-amber-900 font-bold px-4 py-0.5 rounded-full text-sm mb-2">🏛️ Museo de Dinosaurios</span>
+                    ${allDone
+                        ? `<div class="text-8xl md:text-9xl animate-celebrate my-2 drop-shadow-lg">🦖✨</div>
+                           <p class="text-xl font-bold text-emerald-700">¡El T-Rex cobró vida! ¡ROAR!</p>`
+                        : `<svg viewBox="0 0 240 120" class="w-64 h-36 md:w-80 md:h-44">
+                            <!-- Cola -->
+                            ${hasTail
+                                ? `<path d="M 20 75 Q 55 72 80 65 L 80 78 Q 50 85 20 75 Z" fill="#F8FAFC" stroke="#64748B" stroke-width="3"/>`
+                                : `<path d="M 20 75 Q 55 72 80 65 L 80 78 Q 50 85 20 75 Z" fill="none" stroke="#94A3B8" stroke-width="3" stroke-dasharray="5,4"/>`
+                            }
+                            <!-- Costillas y patas -->
+                            ${hasRibs
+                                ? `<ellipse cx="115" cy="68" rx="34" ry="22" fill="#F8FAFC" stroke="#64748B" stroke-width="3"/>
+                                   <line x1="102" y1="52" x2="102" y2="84" stroke="#64748B" stroke-width="3"/>
+                                   <line x1="116" y1="50" x2="116" y2="86" stroke="#64748B" stroke-width="3"/>
+                                   <line x1="130" y1="52" x2="130" y2="84" stroke="#64748B" stroke-width="3"/>
+                                   <rect x="98" y="88" width="10" height="24" rx="4" fill="#F8FAFC" stroke="#64748B" stroke-width="3"/>
+                                   <rect x="122" y="88" width="10" height="24" rx="4" fill="#F8FAFC" stroke="#64748B" stroke-width="3"/>`
+                                : `<ellipse cx="115" cy="68" rx="34" ry="22" fill="none" stroke="#94A3B8" stroke-width="3" stroke-dasharray="5,4"/>`
+                            }
+                            <!-- Cráneo -->
+                            ${hasSkull
+                                ? `<path d="M 150 42 L 205 42 L 212 62 L 165 68 L 150 58 Z" fill="#F8FAFC" stroke="#64748B" stroke-width="3"/>
+                                   <circle cx="174" cy="51" r="5" fill="#475569"/>`
+                                : `<path d="M 150 42 L 205 42 L 212 62 L 165 68 L 150 58 Z" fill="none" stroke="#94A3B8" stroke-width="3" stroke-dasharray="5,4"/>`
+                            }
+                           </svg>
+                           <p class="text-base md:text-lg font-bold text-stone-600">Huesos colocados: ${dinoBonesState.placed.size} / 3</p>`
+                    }
+                </div>
+            `;
+        }
+
+        function placeDinoBone(boneId, label, btnEl) {
+            if (state.roundLocked || dinoBonesState.placed.has(boneId)) return;
+            dinoBonesState.placed.add(boneId);
+            playPopSound(dinoBonesState.placed.size + 2);
+            btnEl.disabled = true;
+            btnEl.classList.add('opacity-40', 'scale-90');
+            renderDinoBonesStage();
+
+            if (dinoBonesState.placed.size === 3) {
+                playRealisticFX('roar');
+                celebrateWin('¡Completaste el esqueleto y el dinosaurio cobró vida! ¡Roar!');
+            } else {
+                speak(`¡Colocaste ${label.toLowerCase()}!`, false);
+            }
+        }
+
+        /* ==========================================================================
+           27. MINI-JUEGO 23: COMIDA DE DINOS (HERBÍVORO VERDE VS CARNÍVORO ROJO)
+           ========================================================================== */
+        const DINO_FOOD_ITEMS = [
+            { id: 'broccoli', emoji: '🥦', name: 'el brócoli verde', forDino: 'green' },
+            { id: 'carrot', emoji: '🥕', name: 'la zanahoria crujiente', forDino: 'green' },
+            { id: 'apple', emoji: '🍎', name: 'la manzana roja', forDino: 'green' },
+            { id: 'meat', emoji: '🍗', name: 'el muslito', forDino: 'red' },
+            { id: 'fish', emoji: '🐟', name: 'el pescado', forDino: 'red' },
+            { id: 'egg', emoji: '🍳', name: 'el huevito', forDino: 'red' }
+        ];
+
+        function setupDinoFoodRound() {
+            const food = DINO_FOOD_ITEMS[Math.floor(Math.random() * DINO_FOOD_ITEMS.length)];
+            const prompt = food.forDino === 'green'
+                ? `¡Dale ${food.name} al Dinosaurio VERDE que come plantitas!`
+                : `¡Dale ${food.name} al Dinosaurio ROJO que tiene hambre!`;
+
+            document.getElementById('game-instruction').textContent = `🍽️ ¿Quién come ${food.emoji} ${food.name}?`;
+            speak(prompt, true);
+
+            document.getElementById('game-stage').innerHTML = `
+                <div class="flex flex-col items-center justify-between w-full h-full py-1">
+                    <!-- Plato central con comida -->
+                    <div class="bg-white border-4 border-amber-300 rounded-full px-8 py-2 shadow-md flex items-center gap-3">
+                        <span class="text-5xl md:text-6xl animate-float">${food.emoji}</span>
+                        <span class="text-lg md:text-2xl font-bold text-slate-800">${food.name}</span>
+                    </div>
+
+                    <!-- Dos dinosaurios esperando -->
+                    <div class="grid grid-cols-2 gap-4 md:gap-10 w-full max-w-2xl my-auto">
+                        <button onclick="feedDino('green', '${food.forDino}', '${food.name}', this)"
+                            class="toy-btn bg-gradient-to-b from-emerald-400 to-green-600 text-white rounded-[2.5rem] p-4 md:p-6 flex flex-col items-center justify-center">
+                            <span class="text-7xl md:text-8xl drop-shadow">🦕</span>
+                            <span class="mt-2 bg-white/30 px-4 py-1 rounded-full font-bold text-base md:text-lg">Dino Verde 🥦</span>
+                        </button>
+                        <button onclick="feedDino('red', '${food.forDino}', '${food.name}', this)"
+                            class="toy-btn bg-gradient-to-b from-rose-500 to-red-600 text-white rounded-[2.5rem] p-4 md:p-6 flex flex-col items-center justify-center">
+                            <span class="text-7xl md:text-8xl drop-shadow">🦖</span>
+                            <span class="mt-2 bg-white/30 px-4 py-1 rounded-full font-bold text-base md:text-lg">Dino Rojo 🍗</span>
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('game-options').innerHTML = `
+                <button onclick="repeatInstruction()"
+                    class="toy-btn bg-lime-500 text-white rounded-full px-8 py-3.5 text-xl md:text-2xl font-bold flex items-center gap-2">
+                    <span>🔊</span><span>Escuchar otra vez</span>
+                </button>
+            `;
+        }
+
+        function feedDino(selectedDino, correctDino, foodName, btnEl) {
+            if (state.roundLocked) return;
+            if (selectedDino === correctDino) {
+                playRealisticFX('crunch');
+                btnEl.classList.add('animate-celebrate');
+                celebrateWin(`¡Ñam ñam! ¡Al dinosaurio ${selectedDino === 'green' ? 'verde' : 'rojo'} le encantó ${foodName}!`);
+            } else {
+                playBoingSound();
+                btnEl.classList.add('animate-wiggle');
+                setTimeout(() => btnEl.classList.remove('animate-wiggle'), 500);
+                speak(`¡Ups! Ese dinosaurio prefiere otra comida. ¡Prueba con el otro amigo!`, false);
+            }
+        }
+
+        /* ==========================================================================
+           28. MINI-JUEGO 24: PISCINA SEGURA (FLOTADOR DE PATITO Y REGLAS EN EL AGUA)
+           ========================================================================== */
+        const poolState = { hasFloat: false };
+
+        function setupPoolSafetyRound() {
+            poolState.hasFloat = false;
+            const swimmers = [
+                { emoji: '🐼', name: 'Pandi' },
+                { emoji: '🐵', name: 'el Monito' },
+                { emoji: '🐘', name: 'la Elefanta' }
+            ];
+            const swimmer = swimmers[Math.floor(Math.random() * swimmers.length)];
+            poolState.swimmer = swimmer;
+
+            const prompt = `¡Vamos a nadar con ${swimmer.name}! Primero ponle el flotador de patito amarillo.`;
+            document.getElementById('game-instruction').textContent = `🦆 ¡Ponle el flotador a ${swimmer.name}!`;
+            speak(prompt, true);
+
+            document.getElementById('game-stage').innerHTML = `
+                <div class="bg-gradient-to-b from-sky-200 to-cyan-400 border-8 border-cyan-200 rounded-[2.5rem] p-5 flex flex-col items-center justify-between w-full max-w-xl h-full shadow-xl relative overflow-hidden">
+                    <div class="bg-white/90 px-5 py-1 rounded-full text-cyan-800 font-bold text-sm md:text-base shadow">
+                        🏊 Piscina Segura de Pandi
+                    </div>
+                    <div id="swimmer-box" class="relative flex flex-col items-center justify-center my-auto">
+                        <span class="text-7xl md:text-8xl drop-shadow-md">${swimmer.emoji}</span>
+                        <div id="duck-float-ring" class="hidden -mt-4 bg-yellow-400 border-4 border-amber-500 rounded-full px-5 py-1 text-2xl md:text-3xl shadow-lg">
+                            🦆💛🦆
+                        </div>
+                    </div>
+                    <div class="w-full h-10 bg-blue-500/40 rounded-2xl flex items-center justify-around text-2xl">
+                        <span>🌊</span><span>🌊</span><span>🌊</span>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('game-options').innerHTML = `
+                <button onclick="putOnDuckFloat()"
+                    class="toy-btn animate-pulse-gentle bg-gradient-to-b from-yellow-300 to-amber-500 text-amber-950 rounded-full px-8 py-4 text-xl md:text-2xl font-bold flex items-center gap-3">
+                    <span class="text-3xl">🦆</span><span>Poner Flotador de Patito</span>
+                </button>
+            `;
+        }
+
+        function putOnDuckFloat() {
+            if (state.roundLocked || poolState.hasFloat) return;
+            poolState.hasFloat = true;
+            playRealisticFX('bubble');
+
+            const ring = document.getElementById('duck-float-ring');
+            if (ring) {
+                ring.classList.remove('hidden');
+                ring.classList.add('animate-celebrate');
+            }
+
+            const prompt = '¡Muy bien! Ahora elige la regla segura junto a la piscina: ¿Caminar despacio o correr?';
+            document.getElementById('game-instruction').textContent = '🛡️ ¿Qué hacemos junto a la piscina?';
+            speak(prompt, true);
+
+            document.getElementById('game-options').innerHTML = `
+                <button onclick="checkPoolRule(true, this)"
+                    class="toy-btn bg-gradient-to-b from-emerald-400 to-green-600 text-white rounded-3xl px-5 py-3.5 md:px-8 md:py-4 text-xl md:text-2xl font-bold flex items-center gap-2">
+                    <span class="text-3xl">🚶</span><span>Caminar Despacio</span>
+                </button>
+                <button onclick="checkPoolRule(false, this)"
+                    class="toy-btn bg-gradient-to-b from-rose-500 to-red-600 text-white rounded-3xl px-5 py-3.5 md:px-8 md:py-4 text-xl md:text-2xl font-bold flex items-center gap-2">
+                    <span class="text-3xl">🏃</span><span>Correr Rápido</span>
+                </button>
+            `;
+        }
+
+        function checkPoolRule(isSafe, btnEl) {
+            if (state.roundLocked) return;
+            if (isSafe) {
+                playRealisticFX('water');
+                document.getElementById('swimmer-box')?.classList.add('animate-celebrate');
+                celebrateWin(`¡Excelente! Caminamos despacio y usamos flotador. ¡A disfrutar el agua!`);
+            } else {
+                playBoingSound();
+                btnEl.classList.add('animate-wiggle');
+                setTimeout(() => btnEl.classList.remove('animate-wiggle'), 500);
+                speak('¡Cuidado! El piso está mojado y podemos resbalar. Mejor caminamos despacio.', false);
+            }
+        }
+
+        /* ==========================================================================
+           29. UTILIDADES AUXILIARES E INICIALIZACIÓN
+           ========================================================================== */
+        function generateNumberOptions(correct, min, max) {
+            const set = new Set([correct]);
+            while (set.size < 3) {
+                const rand = Math.floor(Math.random() * (max - min + 1)) + min;
+                set.add(rand);
+            }
+            return Array.from(set).sort(() => Math.random() - 0.5);
+        }
+
+        window.onload = function () {
+            updateStarsUI();
+        };
+    </script>
+</body>
+</html>
